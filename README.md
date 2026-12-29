@@ -10,10 +10,10 @@
 
 ## Multi-Portal dalam Satu Aplikasi
 
-1. `/` — **Website Publik PKBM** (Beranda editorial, Profil & Legalitas, Program Pendidikan, Berita & Pengumuman, Agenda, Galeri Kegiatan, Unduhan Publik, FAQ, Kontak, PPDB Online Multi-Langkah, Cek Status Pendaftaran, Verifikasi QR Rapor & SKL, serta `sitemap.xml`).
-2. `/admin` — **Workspace Manajemen** (Ketua PKBM, Operator Dapodik, Bendahara, Staf Tata Usaha, Admin Konten/CMS): Pengelolaan Lembaga & Kop PDF, PPDB & Konversi Buku Induk WB, Rombel, Tutor/PTK, Periode Akademik, Kurikulum Merdeka & Pemetaan SKK, Jadwal Belajar 3 Modus, Monitoring Presensi & Jurnal, Penilaian SKK & Penerbitan e-Rapor Kesetaraan PDF ber-QR Code, Ujian Pendidikan Kesetaraan (UPK), Kenaikan Fase & Pelulusan Massal + SKL/Transkrip PDF + Nomor Seri Ijazah, Sarpras/TBM, CMS Publik, dan Audit Log.
+1. `/` — **Website Publik PKBM** (Beranda editorial, Profil & Legalitas, Program Pendidikan, Berita & Pengumuman, Agenda, Galeri Kegiatan, Unduhan Publik, FAQ, Kontak, PPDB Online Multi-Langkah, Cek Status Pendaftaran, Verifikasi QR Rapor/SKL/Kuitansi, serta `sitemap.xml`).
+2. `/admin` — **Workspace Manajemen** (Ketua PKBM, Operator Dapodik, Bendahara, Staf Tata Usaha, Admin Konten/CMS): Pengelolaan Lembaga & Kop PDF, PPDB & Konversi Buku Induk WB, Rombel, Tutor/PTK, Periode Akademik, Kurikulum Merdeka & Pemetaan SKK, Jadwal Belajar 3 Modus, Monitoring Presensi & Jurnal, Penilaian SKK & e-Rapor PDF ber-QR Code, UPK, Kenaikan Fase & Pelulusan + SKL PDF + Nomor Seri Ijazah, Keuangan ISAK 335 (Tagihan/Pembayaran WB, Kuitansi QR PDF, Beasiswa/Subsidi berpersetujuan Ketua PKBM, RKAS & Realisasi Belanja BOP anti-overbudget, BKU & Rekap SPJ BOP PDF/Excel `.xlsx`), Sarpras/TBM, CMS Publik, dan Audit Log.
 3. `/tutor` — **Workspace Pendidik / Tutor**: Profil & Perwalian Rombel, Jadwal Mengajar 3 Modus, Input Cepat Presensi & Jurnal Mengajar, Bank Modul Ajar Digital, Penugasan & Penilaian Tugas WB, Buku Nilai Formatif/Sumatif/Praktik & Ketuntasan SKK, Catatan Wali Rombel & Pratinjau e-Rapor PDF, serta Peminjaman Ruang Belajar.
-4. `/belajar` — **Portal Warga Belajar & Orang Tua / Wali**: Identitas & Rombel WB, Jadwal Belajar 3 Modus & Rekap Kehadiran, Bank Modul Ajar Digital, Pengumpulan Tugas Mandiri & Umpan Balik Tutor, Transparansi Nilai SKK & Unduh e-Rapor / SKL Resmi ber-QR Code, serta Katalog Buku TBM.
+4. `/belajar` — **Portal Warga Belajar & Orang Tua / Wali**: Identitas & Rombel WB, Jadwal Belajar 3 Modus & Rekap Kehadiran, Bank Modul Ajar Digital, Pengumpulan Tugas Mandiri & Umpan Balik Tutor, Transparansi Nilai SKK & Unduh e-Rapor / SKL Resmi ber-QR Code, Tagihan Pendidikan, Beasiswa ramah privasi, Unggah Bukti Transfer & Kuitansi PDF, serta Katalog Buku TBM.
 
 ## Instalasi Lokal
 

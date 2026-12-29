@@ -59,6 +59,14 @@ class RolePermissionSeeder extends Seeder
             'erapor.publish',
             'upk.manage',
             'graduation.manage',
+            // Fase 5: Modul G (Keuangan ISAK 335, Tagihan, Beasiswa & BOP Kesetaraan)
+            'finance.view',
+            'finance.manage',
+            'scholarships.view',
+            'scholarships.manage',
+            'scholarships.approve',
+            'bop.view',
+            'bop.manage',
         ];
 
         foreach ($permissions as $permission) {
@@ -102,6 +110,8 @@ class RolePermissionSeeder extends Seeder
                 'erapor.publish',
                 'upk.manage',
                 'graduation.manage',
+                'scholarships.view',
+                'scholarships.manage',
             ],
             UserRole::Bendahara->value => [
                 'institution.view',
@@ -115,6 +125,12 @@ class RolePermissionSeeder extends Seeder
                 'schedules.view',
                 'attendance.monitor',
                 'erapor.view',
+                'finance.view',
+                'finance.manage',
+                'scholarships.view',
+                'scholarships.manage',
+                'bop.view',
+                'bop.manage',
             ],
             UserRole::StafTu->value => [
                 'institution.view',

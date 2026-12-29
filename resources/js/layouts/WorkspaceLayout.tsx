@@ -1,6 +1,7 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import {
     Award,
+    Banknote,
     BookMarked,
     BookOpen,
     Building2,
@@ -16,20 +17,24 @@ import {
     FileText,
     FolderOpen,
     GraduationCap,
+    HandHeart,
     HelpCircle,
     History,
     IdCard,
     Image,
     Inbox,
+    Landmark,
     Layers,
     LayoutDashboard,
     LogOut,
     Menu,
     MessageSquareQuote,
+    Receipt,
     Tags,
     UserCheck,
     UserCog,
     Users,
+    Wallet,
     Warehouse,
     X,
 } from 'lucide-react';
@@ -284,6 +289,15 @@ export const ADMIN_NAV_SECTIONS: NavSection[] = [
         ],
     },
     {
+        title: 'Keuangan & Dana BOP',
+        items: [
+            { label: 'Tagihan & Pembayaran WB', href: '/admin/keuangan/tagihan', icon: Receipt, permission: 'finance.view' },
+            { label: 'Beasiswa & Subsidi WB', href: '/admin/keuangan/beasiswa', icon: HandHeart, permission: 'scholarships.view' },
+            { label: 'Dana BOP & RKAS', href: '/admin/keuangan/bop', icon: Landmark, permission: 'bop.view' },
+            { label: 'Buku Kas Umum & Jurnal', href: '/admin/keuangan/kas-jurnal', icon: Banknote, permission: 'finance.view' },
+        ],
+    },
+    {
         title: 'Kelembagaan & Sarpras',
         items: [
             { label: 'Profil & Legalitas PKBM', href: '/admin/profil-lembaga', icon: Building2, permission: 'institution.view' },
@@ -335,6 +349,7 @@ export const BELAJAR_NAV_SECTIONS: NavSection[] = [
             { label: 'Jadwal & Kehadiran', href: '/belajar/jadwal-kehadiran', icon: CalendarClock },
             { label: 'Modul Ajar & Tugas', href: '/belajar/modul-tugas', icon: FolderOpen },
             { label: 'Nilai, SKK & e-Rapor', href: '/belajar/nilai-rapor', icon: Award },
+            { label: 'Tagihan & Kuitansi', href: '/belajar/keuangan', icon: Wallet },
             { label: 'Katalog Buku TBM', href: '/belajar/tbm', icon: BookMarked },
         ],
     },

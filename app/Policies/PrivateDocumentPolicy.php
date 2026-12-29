@@ -8,6 +8,7 @@ use App\Models\LearningModule;
 use App\Models\PpdbApplication;
 use App\Models\PrivateDocument;
 use App\Models\Student;
+use App\Models\StudentPayment;
 use App\Models\User;
 
 class PrivateDocumentPolicy
@@ -29,6 +30,30 @@ class PrivateDocumentPolicy
     {
         if (in_array($document->category, ['ttd_pejabat', 'stempel_lembaga'], true)) {
             return $user->can('private_documents.manage_official') || $user->can('institution.manage');
+        }
+
+        if ($document->category === 'nota_bop') {
+            return $user->can('bop.view');
+        }
+
+        if ($document->category === 'bukti_bayar') {
+            if ($user->can('finance.view')) {
+                return true;
+            }
+
+            $payment = $document->documentable_type === StudentPayment::class && $document->documentable_id !== null
+                ? StudentPayment::query()->with('student')->find($document->documentable_id)
+                : StudentPayment::query()->with('student')->where('proof_document_id', $document->id)->first();
+
+            if (! $payment || ! $payment->student) {
+                return false;
+            }
+
+            if ($payment->student->user_id === $user->id) {
+                return true;
+            }
+
+            return $payment->student->guardians()->where('user_id', $user->id)->exists();
         }
 
         if ($document->category === 'modul_ajar') {

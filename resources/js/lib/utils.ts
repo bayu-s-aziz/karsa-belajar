@@ -192,6 +192,10 @@ export function labelKategoriDokumen(category: string): string {
             return 'Lampiran Soal / Lembar Kerja';
         case 'jawaban_tugas':
             return 'Berkas Jawaban Warga Belajar';
+        case 'bukti_bayar':
+            return 'Bukti Pembayaran Warga Belajar';
+        case 'nota_bop':
+            return 'Bukti Kuitansi / Nota Belanja BOP';
         default:
             return category;
     }
@@ -398,6 +402,129 @@ export function tonePredikat(predicate: string | null | undefined): NonNullable<
             return 'danger';
         default:
             return 'neutral';
+    }
+}
+
+export function labelStatusTagihan(status: string): string {
+    switch (status) {
+        case 'belum_bayar':
+            return 'Belum Dibayar';
+        case 'sebagian':
+            return 'Dibayar Sebagian';
+        case 'lunas':
+            return 'Lunas';
+        case 'bebas_biaya':
+            return 'Bebas Biaya (Beasiswa)';
+        case 'dibatalkan':
+            return 'Dibatalkan';
+        default:
+            return status;
+    }
+}
+
+export function toneStatusTagihan(status: string): NonNullable<BadgeProps['tone']> {
+    switch (status) {
+        case 'lunas':
+            return 'success';
+        case 'bebas_biaya':
+            return 'primary';
+        case 'sebagian':
+            return 'info';
+        case 'belum_bayar':
+            return 'warning';
+        case 'dibatalkan':
+            return 'danger';
+        default:
+            return 'neutral';
+    }
+}
+
+export function labelStatusPembayaran(status: string): string {
+    switch (status) {
+        case 'menunggu_verifikasi':
+            return 'Menunggu Verifikasi';
+        case 'sah':
+            return 'Sah / Terverifikasi';
+        case 'ditolak':
+            return 'Ditolak';
+        case 'dibatalkan':
+            return 'Dibatalkan (Reversal)';
+        default:
+            return status;
+    }
+}
+
+export function toneStatusPembayaran(status: string): NonNullable<BadgeProps['tone']> {
+    switch (status) {
+        case 'sah':
+            return 'success';
+        case 'menunggu_verifikasi':
+            return 'warning';
+        case 'ditolak':
+        case 'dibatalkan':
+            return 'danger';
+        default:
+            return 'neutral';
+    }
+}
+
+export function labelMetodeBayar(method: string): string {
+    switch (method) {
+        case 'tunai':
+            return 'Tunai';
+        case 'transfer_bank':
+            return 'Transfer Bank';
+        case 'qris':
+            return 'QRIS';
+        default:
+            return method;
+    }
+}
+
+export function labelTipePotongan(type: string, value: number): string {
+    switch (type) {
+        case 'pembebasan_penuh':
+            return 'Bebas Biaya Penuh (100%)';
+        case 'persentase':
+            return `Potongan ${value}%`;
+        case 'nominal_tetap':
+            return `Potongan ${formatRupiah(value)}`;
+        default:
+            return type;
+    }
+}
+
+export function labelKategoriBeasiswaInternal(category: string): string {
+    switch (category) {
+        case 'yatim_piatu':
+            return 'Yatim / Piatu';
+        case 'dhuafa':
+            return 'Keluarga Dhuafa';
+        case 'penerima_bansos':
+            return 'Penerima Bansos / KIP / PKH';
+        case 'prestasi_akademik':
+            return 'Prestasi Akademik / Keterampilan';
+        case 'subsidi_silang_lembaga':
+            return 'Subsidi Silang Lembaga';
+        default:
+            return category;
+    }
+}
+
+export function labelPosJuknisBop(category: string): string {
+    switch (category) {
+        case 'standar_isi_kurikulum':
+            return 'Pengembangan Kurikulum & Perpustakaan';
+        case 'penyelenggaraan_pembelajaran':
+            return 'Penyelenggaraan Pembelajaran & Tutorial';
+        case 'evaluasi_upk':
+            return 'Evaluasi Pembelajaran, e-Rapor & UPK';
+        case 'sarana_tbm_praktik':
+            return 'Sarana Belajar, Praktik Keterampilan & TBM';
+        case 'daya_jasa_pelaporan':
+            return 'Langganan Daya/Jasa & Administrasi Dapodik';
+        default:
+            return category;
     }
 }
 

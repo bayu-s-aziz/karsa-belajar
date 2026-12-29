@@ -3,6 +3,8 @@
 use App\Http\Controllers\Admin\AcademicPeriodController;
 use App\Http\Controllers\Admin\AttendanceMonitoringController;
 use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\BillingAndPaymentController;
+use App\Http\Controllers\Admin\BopManagementController;
 use App\Http\Controllers\Admin\ClassScheduleController;
 use App\Http\Controllers\Admin\Cms\AlumniTestimonialController;
 use App\Http\Controllers\Admin\Cms\CmsAlbumController;
@@ -17,8 +19,10 @@ use App\Http\Controllers\Admin\EducationProgramController;
 use App\Http\Controllers\Admin\EraporController;
 use App\Http\Controllers\Admin\FacilityController;
 use App\Http\Controllers\Admin\InstitutionProfileController;
+use App\Http\Controllers\Admin\LedgerAndBkuController;
 use App\Http\Controllers\Admin\PpdbManagementController;
 use App\Http\Controllers\Admin\PublicInquiryController;
+use App\Http\Controllers\Admin\ScholarshipController;
 use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\StudyGroupController;
 use App\Http\Controllers\Admin\TutorController;
@@ -27,6 +31,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AccountProfileController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Belajar\DashboardController as BelajarDashboardController;
+use App\Http\Controllers\Belajar\FinancePortalController as BelajarFinancePortalController;
 use App\Http\Controllers\Belajar\GradeAndReportController as BelajarGradeAndReportController;
 use App\Http\Controllers\Belajar\LearningMaterialController as BelajarLearningMaterialController;
 use App\Http\Controllers\Belajar\ScheduleAttendanceController as BelajarScheduleAttendanceController;
@@ -240,6 +245,42 @@ Route::prefix('admin')
         Route::put('/kelulusan-upk/ijazah/{graduationRecord}', [UpkAndGraduationController::class, 'updateDiploma'])->name('upk-graduation.update-diploma');
         Route::get('/kelulusan-upk/skl/{graduationRecord}/pdf', [UpkAndGraduationController::class, 'sklPdf'])->name('upk-graduation.skl-pdf');
 
+        /*
+        |--------------------------------------------------------------------------
+        | Modul G: Keuangan ISAK 335, Tagihan, Beasiswa & Pelaporan BOP Kesetaraan
+        |--------------------------------------------------------------------------
+        */
+        Route::prefix('keuangan')->name('finance.')->group(function (): void {
+            Route::get('/tagihan', [BillingAndPaymentController::class, 'index'])->name('billing.index');
+            Route::post('/komponen-biaya', [BillingAndPaymentController::class, 'storeFeeComponent'])->name('fee-components.store');
+            Route::put('/komponen-biaya/{feeComponent}', [BillingAndPaymentController::class, 'updateFeeComponent'])->name('fee-components.update');
+            Route::post('/tagihan/terbitkan', [BillingAndPaymentController::class, 'issueInvoices'])->name('invoices.issue');
+            Route::post('/pembayaran', [BillingAndPaymentController::class, 'recordPayment'])->name('payments.record');
+            Route::post('/pembayaran/{payment}/verifikasi', [BillingAndPaymentController::class, 'confirmPayment'])->name('payments.confirm');
+            Route::post('/pembayaran/{payment}/tolak', [BillingAndPaymentController::class, 'rejectPayment'])->name('payments.reject');
+            Route::post('/pembayaran/{payment}/batal', [BillingAndPaymentController::class, 'reversePayment'])->name('payments.reverse');
+            Route::get('/pembayaran/{payment}/kuitansi-pdf', [BillingAndPaymentController::class, 'receiptPdf'])->name('payments.receipt-pdf');
+
+            Route::get('/beasiswa', [ScholarshipController::class, 'index'])->name('scholarships.index');
+            Route::post('/beasiswa', [ScholarshipController::class, 'store'])->name('scholarships.store');
+            Route::post('/beasiswa/{scholarship}/keputusan', [ScholarshipController::class, 'decide'])->name('scholarships.decide');
+            Route::post('/beasiswa/{scholarship}/terapkan-tagihan', [ScholarshipController::class, 'applyToOpenInvoices'])->name('scholarships.apply');
+
+            Route::get('/bop', [BopManagementController::class, 'index'])->name('bop.index');
+            Route::post('/bop/rkas', [BopManagementController::class, 'storeBudgetItem'])->name('bop.rkas.store');
+            Route::put('/bop/rkas/{budgetItem}', [BopManagementController::class, 'updateBudgetItem'])->name('bop.rkas.update');
+            Route::post('/bop/pencairan', [BopManagementController::class, 'storeGrantReceipt'])->name('bop.grants.store');
+            Route::post('/bop/belanja', [BopManagementController::class, 'storeExpenditure'])->name('bop.expenditures.store');
+            Route::post('/bop/belanja/{expenditure}/batal', [BopManagementController::class, 'reverseExpenditure'])->name('bop.expenditures.reverse');
+            Route::get('/bop/spj-pdf', [BopManagementController::class, 'spjPdf'])->name('bop.spj-pdf');
+            Route::get('/bop/spj-excel', [BopManagementController::class, 'spjExcel'])->name('bop.spj-excel');
+
+            Route::get('/kas-jurnal', [LedgerAndBkuController::class, 'index'])->name('ledger.index');
+            Route::post('/kas-jurnal/kas-masuk', [LedgerAndBkuController::class, 'storeGeneralReceipt'])->name('ledger.general-receipt');
+            Route::get('/kas-jurnal/bku-pdf', [LedgerAndBkuController::class, 'bkuPdf'])->name('ledger.bku-pdf');
+            Route::get('/kas-jurnal/bku-excel', [LedgerAndBkuController::class, 'bkuExcel'])->name('ledger.bku-excel');
+        });
+
         Route::get('/sarpras', [FacilityController::class, 'index'])->name('facilities.index');
         Route::post('/sarpras', [FacilityController::class, 'store'])->name('facilities.store');
         Route::put('/sarpras/{facility}', [FacilityController::class, 'update'])->name('facilities.update');
@@ -355,5 +396,8 @@ Route::prefix('belajar')
         Route::get('/nilai-rapor', [BelajarGradeAndReportController::class, 'index'])->name('grades.index');
         Route::get('/rapor/{report}/pdf', [BelajarGradeAndReportController::class, 'eraporPdf'])->name('grades.erapor-pdf');
         Route::get('/skl/{graduationRecord}/pdf', [BelajarGradeAndReportController::class, 'sklPdf'])->name('grades.skl-pdf');
+        Route::get('/keuangan', [BelajarFinancePortalController::class, 'index'])->name('finance.index');
+        Route::post('/keuangan/bukti-bayar', [BelajarFinancePortalController::class, 'submitProof'])->name('finance.submit-proof');
+        Route::get('/keuangan/kuitansi/{payment}/pdf', [BelajarFinancePortalController::class, 'receiptPdf'])->name('finance.receipt-pdf');
         Route::get('/tbm', TbmCatalogController::class)->name('tbm.index');
     });

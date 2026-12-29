@@ -201,6 +201,30 @@ class Student extends Model
         return $this->hasOne(GraduationRecord::class);
     }
 
+    /**
+     * @return HasMany<StudentScholarship, $this>
+     */
+    public function scholarships(): HasMany
+    {
+        return $this->hasMany(StudentScholarship::class);
+    }
+
+    /**
+     * @return HasMany<StudentInvoice, $this>
+     */
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(StudentInvoice::class);
+    }
+
+    /**
+     * @return HasMany<StudentPayment, $this>
+     */
+    public function payments(): HasMany
+    {
+        return $this->hasMany(StudentPayment::class);
+    }
+
     public static function maskIdentifier(?string $value): ?string
     {
         if ($value === null || strlen($value) < 8) {

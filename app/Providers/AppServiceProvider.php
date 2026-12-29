@@ -16,6 +16,8 @@ use App\Models\PrivateDocument;
 use App\Models\PublicInquiry;
 use App\Models\SemesterReport;
 use App\Models\Student;
+use App\Models\StudentPayment;
+use App\Models\StudentScholarship;
 use App\Models\StudyGroup;
 use App\Models\SubjectAssessment;
 use App\Models\TbmCollection;
@@ -35,7 +37,9 @@ use App\Policies\PpdbWavePolicy;
 use App\Policies\PrivateDocumentPolicy;
 use App\Policies\PublicInquiryPolicy;
 use App\Policies\SemesterReportPolicy;
+use App\Policies\StudentPaymentPolicy;
 use App\Policies\StudentPolicy;
+use App\Policies\StudentScholarshipPolicy;
 use App\Policies\StudyGroupPolicy;
 use App\Policies\SubjectAssessmentPolicy;
 use App\Policies\TbmCollectionPolicy;
@@ -86,6 +90,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(SubjectAssessment::class, SubjectAssessmentPolicy::class);
         Gate::policy(SemesterReport::class, SemesterReportPolicy::class);
         Gate::policy(GraduationRecord::class, GraduationRecordPolicy::class);
+        Gate::policy(StudentPayment::class, StudentPaymentPolicy::class);
+        Gate::policy(StudentScholarship::class, StudentScholarshipPolicy::class);
 
         Gate::define('manage-cms', static fn (User $user): bool => $user->can('cms.manage'));
         Gate::define('view-audit-logs', static fn (User $user): bool => $user->can('audit.view'));
