@@ -1,5 +1,6 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import {
+    Award,
     BookMarked,
     BookOpen,
     Building2,
@@ -10,6 +11,7 @@ import {
     ClipboardList,
     Download,
     ExternalLink,
+    FileBadge2,
     FileSpreadsheet,
     FileText,
     FolderOpen,
@@ -277,6 +279,8 @@ export const ADMIN_NAV_SECTIONS: NavSection[] = [
             { label: 'Kurikulum Merdeka & SKK', href: '/admin/akademik/kurikulum', icon: FileSpreadsheet, permission: 'curriculum.view' },
             { label: 'Jadwal Belajar 3 Modus', href: '/admin/akademik/jadwal', icon: CalendarClock, permission: 'schedules.view' },
             { label: 'Monitoring Presensi & Jurnal', href: '/admin/akademik/presensi-jurnal', icon: ClipboardList, permission: 'attendance.monitor' },
+            { label: 'Penilaian & e-Rapor', href: '/admin/penilaian-rapor', icon: Award, permission: 'erapor.view' },
+            { label: 'UPK & Kelulusan', href: '/admin/kelulusan-upk', icon: FileBadge2, permission: 'upk.manage' },
         ],
     },
     {
@@ -317,6 +321,7 @@ export const TUTOR_NAV_SECTIONS: NavSection[] = [
             { label: 'Jadwal Mengajar', href: '/tutor/jadwal', icon: CalendarClock },
             { label: 'Presensi & Jurnal Mengajar', href: '/tutor/jurnal', icon: ClipboardList },
             { label: 'Bank Modul & Penugasan', href: '/tutor/modul-tugas', icon: FolderOpen },
+            { label: 'Penilaian SKK & Rapor', href: '/tutor/penilaian', icon: Award },
             { label: 'Peminjaman Ruang Belajar', href: '/tutor/peminjaman-ruang', icon: Warehouse },
         ],
     },
@@ -329,6 +334,7 @@ export const BELAJAR_NAV_SECTIONS: NavSection[] = [
             { label: 'Beranda Belajar', href: '/belajar', icon: BookOpen, exact: true },
             { label: 'Jadwal & Kehadiran', href: '/belajar/jadwal-kehadiran', icon: CalendarClock },
             { label: 'Modul Ajar & Tugas', href: '/belajar/modul-tugas', icon: FolderOpen },
+            { label: 'Nilai, SKK & e-Rapor', href: '/belajar/nilai-rapor', icon: Award },
             { label: 'Katalog Buku TBM', href: '/belajar/tbm', icon: BookMarked },
         ],
     },

@@ -52,6 +52,13 @@ class RolePermissionSeeder extends Seeder
             'schedules.view',
             'schedules.manage',
             'attendance.monitor',
+            // Fase 4: Modul F (Penilaian, e-Rapor, UPK & Kelulusan)
+            'assessments.view',
+            'assessments.manage',
+            'erapor.view',
+            'erapor.publish',
+            'upk.manage',
+            'graduation.manage',
         ];
 
         foreach ($permissions as $permission) {
@@ -89,6 +96,12 @@ class RolePermissionSeeder extends Seeder
                 'schedules.view',
                 'schedules.manage',
                 'attendance.monitor',
+                'assessments.view',
+                'assessments.manage',
+                'erapor.view',
+                'erapor.publish',
+                'upk.manage',
+                'graduation.manage',
             ],
             UserRole::Bendahara->value => [
                 'institution.view',
@@ -101,6 +114,7 @@ class RolePermissionSeeder extends Seeder
                 'curriculum.view',
                 'schedules.view',
                 'attendance.monitor',
+                'erapor.view',
             ],
             UserRole::StafTu->value => [
                 'institution.view',
@@ -119,6 +133,8 @@ class RolePermissionSeeder extends Seeder
                 'schedules.view',
                 'schedules.manage',
                 'attendance.monitor',
+                'assessments.view',
+                'erapor.view',
             ],
             UserRole::AdminCms->value => [
                 'institution.view',

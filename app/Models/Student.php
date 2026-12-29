@@ -169,6 +169,38 @@ class Student extends Model
         return $this->hasMany(AssignmentSubmission::class);
     }
 
+    /**
+     * @return HasMany<SubjectAssessment, $this>
+     */
+    public function subjectAssessments(): HasMany
+    {
+        return $this->hasMany(SubjectAssessment::class);
+    }
+
+    /**
+     * @return HasMany<SemesterReport, $this>
+     */
+    public function semesterReports(): HasMany
+    {
+        return $this->hasMany(SemesterReport::class);
+    }
+
+    /**
+     * @return HasMany<UpkExamRecord, $this>
+     */
+    public function upkExamRecords(): HasMany
+    {
+        return $this->hasMany(UpkExamRecord::class);
+    }
+
+    /**
+     * @return HasOne<GraduationRecord, $this>
+     */
+    public function graduationRecord(): HasOne
+    {
+        return $this->hasOne(GraduationRecord::class);
+    }
+
     public static function maskIdentifier(?string $value): ?string
     {
         if ($value === null || strlen($value) < 8) {

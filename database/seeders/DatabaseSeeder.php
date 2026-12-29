@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
             AcademicMasterAndPeopleSeeder::class,
             PpdbAndAcademicPlacementSeeder::class,
             AcademicCurriculumScheduleAndModuleSeeder::class,
+            AssessmentEraporAndGraduationSeeder::class,
             CmsAndPublicContentSeeder::class,
         ]);
     }

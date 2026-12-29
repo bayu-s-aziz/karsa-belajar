@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { BookMarked, Calendar, CalendarClock, Download, FolderOpen, GraduationCap, MapPin } from 'lucide-react';
+import { Award, BookMarked, Calendar, CalendarClock, Download, FolderOpen, GraduationCap, MapPin } from 'lucide-react';
 import { SeoHead } from '@/components/common/SeoAndPagination';
 import { Button } from '@/components/ui/button';
 import { Badge, Card } from '@/components/ui/primitives';
@@ -73,6 +73,12 @@ export default function BelajarDashboard({
                             <Link href="/belajar/jadwal-kehadiran">
                                 <CalendarClock className="h-4 w-4" aria-hidden="true" />
                                 Jadwal &amp; Presensi
+                            </Link>
+                        </Button>
+                        <Button asChild variant="outline" size="sm">
+                            <Link href="/belajar/nilai-rapor">
+                                <Award className="h-4 w-4" aria-hidden="true" />
+                                Nilai &amp; e-Rapor
                             </Link>
                         </Button>
                         <Button asChild variant="outline" size="sm">

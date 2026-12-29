@@ -135,6 +135,28 @@
     outline-offset: 2px;
 }
 
+/* Prevent page scroll chaining under modal dialogs */
+dialog:modal {
+    overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+}
+
+/* Structural indicator for selected accessible tabs (WCAG 1.4.1) */
+[role="tab"] {
+    position: relative;
+}
+
+[role="tab"][aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    border-block-end: 3px solid #14533D;
+}
+
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         animation-duration: 0.01ms !important;

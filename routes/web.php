@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\Cms\CmsPostController;
 use App\Http\Controllers\Admin\CurriculumController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\EducationProgramController;
+use App\Http\Controllers\Admin\EraporController;
 use App\Http\Controllers\Admin\FacilityController;
 use App\Http\Controllers\Admin\InstitutionProfileController;
 use App\Http\Controllers\Admin\PpdbManagementController;
@@ -21,10 +22,12 @@ use App\Http\Controllers\Admin\PublicInquiryController;
 use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\StudyGroupController;
 use App\Http\Controllers\Admin\TutorController;
+use App\Http\Controllers\Admin\UpkAndGraduationController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AccountProfileController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Belajar\DashboardController as BelajarDashboardController;
+use App\Http\Controllers\Belajar\GradeAndReportController as BelajarGradeAndReportController;
 use App\Http\Controllers\Belajar\LearningMaterialController as BelajarLearningMaterialController;
 use App\Http\Controllers\Belajar\ScheduleAttendanceController as BelajarScheduleAttendanceController;
 use App\Http\Controllers\Belajar\TbmCatalogController;
@@ -42,6 +45,7 @@ use App\Http\Controllers\PublicSite\PpdbController;
 use App\Http\Controllers\PublicSite\PpdbStatusController;
 use App\Http\Controllers\PublicSite\ProgramPageController;
 use App\Http\Controllers\PublicSite\SitemapController;
+use App\Http\Controllers\Tutor\AssessmentController as TutorAssessmentController;
 use App\Http\Controllers\Tutor\DashboardController as TutorDashboardController;
 use App\Http\Controllers\Tutor\FacilityBookingController as TutorFacilityBookingController;
 use App\Http\Controllers\Tutor\JournalAttendanceController as TutorJournalAttendanceController;
@@ -214,6 +218,28 @@ Route::prefix('admin')
 
         Route::get('/akademik/presensi-jurnal', [AttendanceMonitoringController::class, 'index'])->name('attendance.index');
 
+        /*
+        |--------------------------------------------------------------------------
+        | Modul F: Penilaian SKK, e-Rapor Kesetaraan, UPK & Kelulusan
+        |--------------------------------------------------------------------------
+        */
+        Route::get('/penilaian-rapor', [EraporController::class, 'index'])->name('erapor.index');
+        Route::get('/penilaian-rapor/kelas/{teachingAssignment}', [EraporController::class, 'gradebook'])->name('erapor.gradebook');
+        Route::post('/penilaian-rapor/kelas/{teachingAssignment}', [EraporController::class, 'saveGradebook'])->name('erapor.gradebook.save');
+        Route::post('/penilaian-rapor/kompilasi', [EraporController::class, 'compile'])->name('erapor.compile');
+        Route::post('/penilaian-rapor/terbitkan-massal', [EraporController::class, 'publishBulk'])->name('erapor.publish-bulk');
+        Route::get('/penilaian-rapor/{report}', [EraporController::class, 'show'])->name('erapor.show');
+        Route::post('/penilaian-rapor/{report}/terbitkan', [EraporController::class, 'publish'])->name('erapor.publish');
+        Route::post('/penilaian-rapor/{report}/cabut', [EraporController::class, 'revoke'])->name('erapor.revoke');
+        Route::get('/penilaian-rapor/{report}/pdf', [EraporController::class, 'pdf'])->name('erapor.pdf');
+
+        Route::get('/kelulusan-upk', [UpkAndGraduationController::class, 'index'])->name('upk-graduation.index');
+        Route::post('/kelulusan-upk/nilai-upk', [UpkAndGraduationController::class, 'saveUpk'])->name('upk-graduation.save-upk');
+        Route::post('/kelulusan-upk/kenaikan-fase', [UpkAndGraduationController::class, 'promoteMass'])->name('upk-graduation.promote-mass');
+        Route::post('/kelulusan-upk/tetapkan-lulus', [UpkAndGraduationController::class, 'graduateMass'])->name('upk-graduation.graduate-mass');
+        Route::put('/kelulusan-upk/ijazah/{graduationRecord}', [UpkAndGraduationController::class, 'updateDiploma'])->name('upk-graduation.update-diploma');
+        Route::get('/kelulusan-upk/skl/{graduationRecord}/pdf', [UpkAndGraduationController::class, 'sklPdf'])->name('upk-graduation.skl-pdf');
+
         Route::get('/sarpras', [FacilityController::class, 'index'])->name('facilities.index');
         Route::post('/sarpras', [FacilityController::class, 'store'])->name('facilities.store');
         Route::put('/sarpras/{facility}', [FacilityController::class, 'update'])->name('facilities.update');
@@ -301,6 +327,12 @@ Route::prefix('tutor')
         Route::get('/tugas/{assignment}', [TutorLearningMaterialController::class, 'showAssignment'])->name('assignments.show');
         Route::post('/tugas/{assignment}/penilaian/{submission}', [TutorLearningMaterialController::class, 'gradeSubmission'])->name('assignments.grade');
 
+        Route::get('/penilaian', [TutorAssessmentController::class, 'index'])->name('assessments.index');
+        Route::get('/penilaian/kelas/{teachingAssignment}', [TutorAssessmentController::class, 'gradebook'])->name('assessments.gradebook');
+        Route::post('/penilaian/kelas/{teachingAssignment}', [TutorAssessmentController::class, 'save'])->name('assessments.save');
+        Route::post('/penilaian/wali-rombel/{studyGroup}', [TutorAssessmentController::class, 'saveHomeroomNotes'])->name('assessments.homeroom.save');
+        Route::get('/penilaian/rapor/{report}/pdf', [TutorAssessmentController::class, 'eraporPdf'])->name('assessments.erapor.pdf');
+
         Route::get('/peminjaman-ruang', [TutorFacilityBookingController::class, 'index'])->name('bookings.index');
         Route::post('/peminjaman-ruang', [TutorFacilityBookingController::class, 'store'])->name('bookings.store');
         Route::patch('/peminjaman-ruang/{booking}/batal', [TutorFacilityBookingController::class, 'cancel'])->name('bookings.cancel');
@@ -320,5 +352,8 @@ Route::prefix('belajar')
         Route::get('/modul-tugas', [BelajarLearningMaterialController::class, 'index'])->name('materials.index');
         Route::get('/tugas/{assignment}', [BelajarLearningMaterialController::class, 'showAssignment'])->name('assignments.show');
         Route::post('/tugas/{assignment}/kumpul', [BelajarLearningMaterialController::class, 'submitAssignment'])->name('assignments.submit');
+        Route::get('/nilai-rapor', [BelajarGradeAndReportController::class, 'index'])->name('grades.index');
+        Route::get('/rapor/{report}/pdf', [BelajarGradeAndReportController::class, 'eraporPdf'])->name('grades.erapor-pdf');
+        Route::get('/skl/{graduationRecord}/pdf', [BelajarGradeAndReportController::class, 'sklPdf'])->name('grades.skl-pdf');
         Route::get('/tbm', TbmCatalogController::class)->name('tbm.index');
     });

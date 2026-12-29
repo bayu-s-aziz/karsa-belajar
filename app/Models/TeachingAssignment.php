@@ -121,4 +121,12 @@ class TeachingAssignment extends Model
     {
         return $this->hasMany(LearningAssignment::class);
     }
+
+    /**
+     * @return HasMany<SubjectAssessment, $this>
+     */
+    public function subjectAssessments(): HasMany
+    {
+        return $this->hasMany(SubjectAssessment::class);
+    }
 }

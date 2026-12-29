@@ -343,6 +343,64 @@ export function labelKategoriMapel(category: string): string {
     }
 }
 
+export function labelStatusRapor(status: string): string {
+    switch (status) {
+        case 'draft':
+            return 'Draft';
+        case 'terbit':
+            return 'Terbit Resmi';
+        case 'dicabut':
+            return 'Dicabut';
+        case 'belum_dikompilasi':
+            return 'Belum Dikompilasi';
+        default:
+            return status;
+    }
+}
+
+export function toneStatusRapor(status: string): NonNullable<BadgeProps['tone']> {
+    switch (status) {
+        case 'terbit':
+            return 'success';
+        case 'draft':
+            return 'warning';
+        case 'dicabut':
+            return 'danger';
+        default:
+            return 'neutral';
+    }
+}
+
+export function labelKeputusanRapor(decision: string | null | undefined): string {
+    switch (decision) {
+        case 'lanjut_semester':
+            return 'Melanjutkan ke Semester Berikutnya';
+        case 'naik_fase':
+            return 'Naik Tingkatan / Fase';
+        case 'lulus':
+            return 'Lulus Pendidikan Kesetaraan';
+        case 'belum_tuntas':
+            return 'Perlu Pendampingan Ketuntasan SKK';
+        default:
+            return 'Belum Ditetapkan';
+    }
+}
+
+export function tonePredikat(predicate: string | null | undefined): NonNullable<BadgeProps['tone']> {
+    switch (predicate) {
+        case 'A':
+            return 'success';
+        case 'B':
+            return 'primary';
+        case 'C':
+            return 'warning';
+        case 'D':
+            return 'danger';
+        default:
+            return 'neutral';
+    }
+}
+
 export function whatsappUrl(number: string | null | undefined, text?: string): string {
     const cleaned = (number ?? '').replace(/\D+/g, '');
     const normalized = cleaned.startsWith('0') ? `62${cleaned.slice(1)}` : cleaned;

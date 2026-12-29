@@ -122,6 +122,12 @@ export default function TutorDashboard({
                             </Link>
                         </Button>
                         <Button asChild variant="outline" size="sm">
+                            <Link href="/tutor/penilaian">
+                                <Award className="h-4 w-4" aria-hidden="true" />
+                                Penilaian SKK &amp; Rapor
+                            </Link>
+                        </Button>
+                        <Button asChild variant="outline" size="sm">
                             <Link href="/tutor/peminjaman-ruang">
                                 <Warehouse className="h-4 w-4" aria-hidden="true" />
                                 Pinjam Ruang

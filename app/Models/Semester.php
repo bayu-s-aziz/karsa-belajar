@@ -50,4 +50,12 @@ class Semester extends Model
     {
         return $this->hasMany(TeachingAssignment::class);
     }
+
+    /**
+     * @return HasMany<SemesterReport, $this>
+     */
+    public function semesterReports(): HasMany
+    {
+        return $this->hasMany(SemesterReport::class);
+    }
 }
