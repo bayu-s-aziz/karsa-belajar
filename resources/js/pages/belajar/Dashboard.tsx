@@ -19,6 +19,8 @@ interface BelajarDashboardProps {
         level_name: string;
         phase_code: string;
         min_skk_required: number;
+        study_group_name: string | null;
+        homeroom_tutor_name: string | null;
         academic_year: string;
     }>;
     upcomingEvents: Array<{
@@ -91,6 +93,18 @@ export default function BelajarDashboard({
                                     <dt className="text-slate-500">Modus Belajar Utama</dt>
                                     <dd className="mt-0.5 font-semibold text-slate-900">
                                         {labelModusBelajar(student.preferred_learning_mode)}
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt className="text-slate-500">Rombongan Belajar</dt>
+                                    <dd className="mt-0.5 font-semibold text-slate-900">
+                                        {student.study_group_name || 'Menunggu Penempatan'}
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt className="text-slate-500">Wali Rombel</dt>
+                                    <dd className="mt-0.5 font-semibold text-slate-900">
+                                        {student.homeroom_tutor_name || '-'}
                                     </dd>
                                 </div>
                                 <div>

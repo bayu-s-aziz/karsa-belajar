@@ -6,17 +6,27 @@ use App\Models\EducationProgram;
 use App\Models\Facility;
 use App\Models\FacilityBooking;
 use App\Models\InstitutionProfile;
+use App\Models\PpdbApplication;
+use App\Models\PpdbWave;
 use App\Models\PrivateDocument;
 use App\Models\PublicInquiry;
+use App\Models\Student;
+use App\Models\StudyGroup;
 use App\Models\TbmCollection;
+use App\Models\Tutor;
 use App\Models\User;
 use App\Policies\EducationProgramPolicy;
 use App\Policies\FacilityBookingPolicy;
 use App\Policies\FacilityPolicy;
 use App\Policies\InstitutionProfilePolicy;
+use App\Policies\PpdbApplicationPolicy;
+use App\Policies\PpdbWavePolicy;
 use App\Policies\PrivateDocumentPolicy;
 use App\Policies\PublicInquiryPolicy;
+use App\Policies\StudentPolicy;
+use App\Policies\StudyGroupPolicy;
 use App\Policies\TbmCollectionPolicy;
+use App\Policies\TutorPolicy;
 use App\Policies\UserPolicy;
 use App\Services\PublicSiteCacheService;
 use Carbon\CarbonImmutable;
@@ -50,6 +60,11 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(TbmCollection::class, TbmCollectionPolicy::class);
         Gate::policy(PublicInquiry::class, PublicInquiryPolicy::class);
         Gate::policy(User::class, UserPolicy::class);
+        Gate::policy(PpdbApplication::class, PpdbApplicationPolicy::class);
+        Gate::policy(PpdbWave::class, PpdbWavePolicy::class);
+        Gate::policy(Student::class, StudentPolicy::class);
+        Gate::policy(Tutor::class, TutorPolicy::class);
+        Gate::policy(StudyGroup::class, StudyGroupPolicy::class);
 
         Gate::define('manage-cms', static fn (User $user): bool => $user->can('cms.manage'));
         Gate::define('view-audit-logs', static fn (User $user): bool => $user->can('audit.view'));
@@ -70,6 +85,14 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('public-verify', static function (Request $request): Limit {
             return Limit::perMinute(20)->by((string) $request->ip());
+        });
+
+        RateLimiter::for('public-ppdb', static function (Request $request): Limit {
+            return Limit::perMinutes(30, 5)->by((string) $request->ip());
+        });
+
+        RateLimiter::for('public-ppdb-check', static function (Request $request): Limit {
+            return Limit::perMinute(15)->by((string) $request->ip());
         });
     }
 }

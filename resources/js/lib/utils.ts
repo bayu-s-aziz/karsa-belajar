@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
+import type { BadgeProps } from '@/components/ui/primitives';
 
 export function cn(...inputs: ClassValue[]): string {
     return twMerge(clsx(inputs));
@@ -23,6 +24,22 @@ export function formatTanggal(isoString: string | null | undefined, withTime = f
     }).format(date);
 }
 
+export function formatRupiah(value: number | string | null | undefined): string {
+    if (value === null || value === undefined || value === '') {
+        return '-';
+    }
+    const numeric = typeof value === 'string' ? Number(value) : value;
+    if (Number.isNaN(numeric)) {
+        return '-';
+    }
+
+    return new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
+        maximumFractionDigits: 0,
+    }).format(numeric);
+}
+
 export function formatUkuranBerkas(bytes: number): string {
     if (bytes < 1024) {
         return `${bytes} B`;
@@ -42,6 +59,8 @@ export function labelModusBelajar(mode: string): string {
             return 'Tutorial';
         case 'mandiri':
             return 'Mandiri / Daring';
+        case 'campuran':
+            return 'Campuran (Tatap Muka & Tutorial)';
         case 'umum':
             return 'Terbuka / Umum';
         default:
@@ -78,6 +97,164 @@ export function labelKategoriSarpras(category: string): string {
             return 'Sanitasi';
         case 'inventaris_alat':
             return 'Inventaris Alat Praktik';
+        default:
+            return category;
+    }
+}
+
+export function labelStatusPpdb(status: string): string {
+    switch (status) {
+        case 'menunggu_verifikasi':
+            return 'Menunggu Verifikasi';
+        case 'perlu_revisi':
+            return 'Perlu Revisi Berkas';
+        case 'diterima':
+            return 'Diterima';
+        case 'ditolak':
+            return 'Ditolak';
+        case 'dikonversi_wb':
+            return 'Aktif di Buku Induk WB';
+        default:
+            return status;
+    }
+}
+
+export function toneStatusPpdb(status: string): NonNullable<BadgeProps['tone']> {
+    switch (status) {
+        case 'menunggu_verifikasi':
+            return 'info';
+        case 'perlu_revisi':
+            return 'warning';
+        case 'diterima':
+            return 'success';
+        case 'dikonversi_wb':
+            return 'primary';
+        case 'ditolak':
+            return 'danger';
+        default:
+            return 'neutral';
+    }
+}
+
+export function labelStatusWb(status: string): string {
+    switch (status) {
+        case 'aktif':
+            return 'Aktif';
+        case 'cuti':
+            return 'Cuti Belajar';
+        case 'mutasi_keluar':
+            return 'Mutasi Keluar';
+        case 'putus_belajar':
+            return 'Putus Belajar';
+        case 'lulus':
+            return 'Lulus / Alumni';
+        default:
+            return status;
+    }
+}
+
+export function toneStatusWb(status: string): NonNullable<BadgeProps['tone']> {
+    switch (status) {
+        case 'aktif':
+            return 'success';
+        case 'cuti':
+            return 'warning';
+        case 'lulus':
+            return 'primary';
+        case 'mutasi_keluar':
+            return 'info';
+        case 'putus_belajar':
+            return 'danger';
+        default:
+            return 'neutral';
+    }
+}
+
+export function labelKategoriDokumen(category: string): string {
+    switch (category) {
+        case 'kk':
+            return 'Kartu Keluarga (KK)';
+        case 'akta_lahir':
+            return 'Akta Kelahiran';
+        case 'ktp_kia':
+            return 'KTP / KIA';
+        case 'pas_foto':
+            return 'Pas Foto 3x4';
+        case 'ijazah_sebelumnya':
+            return 'Ijazah / Rapor Terakhir';
+        case 'rapor_sebelumnya':
+            return 'Rapor Terakhir';
+        case 'surat_pindah':
+            return 'Surat Pindah / Mutasi';
+        default:
+            return category;
+    }
+}
+
+export function labelVerifikasiDokumen(status: string): string {
+    switch (status) {
+        case 'valid':
+            return 'Valid';
+        case 'perlu_revisi':
+            return 'Perlu Revisi';
+        case 'menunggu':
+            return 'Menunggu Pemeriksaan';
+        default:
+            return status;
+    }
+}
+
+export function labelStatusKepegawaian(status: string): string {
+    switch (status) {
+        case 'tetap_yayasan':
+            return 'Tutor Tetap Yayasan';
+        case 'honorer':
+            return 'Tutor Honorer';
+        case 'mitra_instruktur':
+            return 'Mitra / Instruktur Praktisi';
+        default:
+            return status;
+    }
+}
+
+export function labelKondisiEkonomi(condition: string): string {
+    switch (condition) {
+        case 'umum':
+            return 'Reguler / Umum';
+        case 'yatim_piatu':
+            return 'Yatim / Piatu (Prioritas Beasiswa)';
+        case 'dhuafa':
+            return 'Keluarga Dhuafa (Prioritas Keringanan)';
+        case 'penerima_bansos':
+            return 'Penerima Bansos / KIP / PKH';
+        default:
+            return condition;
+    }
+}
+
+export function labelJalurPendaftar(type: string): string {
+    switch (type) {
+        case 'reguler':
+            return 'Reguler / Baru';
+        case 'pindahan':
+            return 'Pindahan Sekolah Formal/PKBM';
+        case 'putus_sekolah':
+            return 'Kembali Belajar / Putus Sekolah';
+        default:
+            return type;
+    }
+}
+
+export function labelKategoriMapel(category: string): string {
+    switch (category) {
+        case 'umum':
+            return 'Mata Pelajaran Umum';
+        case 'pemberdayaan':
+            return 'Pemberdayaan';
+        case 'keterampilan':
+            return 'Keterampilan';
+        case 'keaksaraan':
+            return 'Keaksaraan';
         default:
             return category;
     }

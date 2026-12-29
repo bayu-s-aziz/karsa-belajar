@@ -77,4 +77,28 @@ class EducationProgram extends Model
     {
         return $this->hasMany(Student::class);
     }
+
+    /**
+     * @return HasMany<StudyGroup, $this>
+     */
+    public function studyGroups(): HasMany
+    {
+        return $this->hasMany(StudyGroup::class);
+    }
+
+    /**
+     * @return HasMany<Subject, $this>
+     */
+    public function subjects(): HasMany
+    {
+        return $this->hasMany(Subject::class)->orderBy('sort_order');
+    }
+
+    /**
+     * @return HasMany<PpdbApplication, $this>
+     */
+    public function ppdbApplications(): HasMany
+    {
+        return $this->hasMany(PpdbApplication::class);
+    }
 }

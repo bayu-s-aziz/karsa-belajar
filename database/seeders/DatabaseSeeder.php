@@ -12,6 +12,7 @@ class DatabaseSeeder extends Seeder
             RolePermissionSeeder::class,
             InstitutionAndFacilitySeeder::class,
             AcademicMasterAndPeopleSeeder::class,
+            PpdbAndAcademicPlacementSeeder::class,
             CmsAndPublicContentSeeder::class,
         ]);
     }

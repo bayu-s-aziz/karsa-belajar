@@ -19,12 +19,18 @@ class DashboardController extends Controller
 
         $students = collect();
         if ($user->student) {
-            $students->push($user->student->load(['educationProgram:id,name,equivalency_label,total_skk_target', 'currentProgramLevel:id,name,phase_code,min_skk_required', 'enrolledAcademicYear:id,name']));
+            $students->push($user->student->load([
+                'educationProgram:id,name,equivalency_label,total_skk_target',
+                'currentProgramLevel:id,name,phase_code,min_skk_required',
+                'currentStudyGroup.homeroomTutor:id,full_name,front_title,back_title',
+                'enrolledAcademicYear:id,name',
+            ]));
         } else {
             $guardianLinks = $user->guardianLinks()
                 ->with([
                     'student.educationProgram:id,name,equivalency_label,total_skk_target',
                     'student.currentProgramLevel:id,name,phase_code,min_skk_required',
+                    'student.currentStudyGroup.homeroomTutor:id,full_name,front_title,back_title',
                     'student.enrolledAcademicYear:id,name',
                 ])
                 ->get();
@@ -48,6 +54,8 @@ class DashboardController extends Controller
             'level_name' => $student->currentProgramLevel?->name ?? '-',
             'phase_code' => $student->currentProgramLevel?->phase_code ?? '-',
             'min_skk_required' => $student->currentProgramLevel?->min_skk_required ?? 0,
+            'study_group_name' => $student->currentStudyGroup?->name,
+            'homeroom_tutor_name' => $student->currentStudyGroup?->homeroomTutor?->displayName(),
             'academic_year' => $student->enrolledAcademicYear?->name ?? '-',
         ])->all();
 

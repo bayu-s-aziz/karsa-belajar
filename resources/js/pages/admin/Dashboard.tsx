@@ -43,6 +43,8 @@ interface AdminDashboardProps {
         tbm_titles: number;
         pending_bookings: number;
         unread_inquiries: number;
+        pending_ppdb: number;
+        active_study_groups: number;
     };
     programDistribution: Array<{
         name: string;
@@ -91,13 +93,13 @@ export default function AdminDashboard({
         {
             label: 'Warga Belajar Aktif',
             value: metrics.active_students,
-            note: `${metrics.alumni_total} alumni tercatat`,
+            note: `${metrics.active_study_groups} rombel aktif • ${metrics.alumni_total} alumni`,
             icon: GraduationCap,
         },
         {
-            label: 'Tutor & Instruktur Aktif',
-            value: metrics.active_tutors,
-            note: `${metrics.public_tutors} tampil di web publik`,
+            label: 'Antrean Verifikasi PPDB',
+            value: metrics.pending_ppdb,
+            note: `${metrics.active_tutors} tutor aktif (${metrics.public_tutors} publik)`,
             icon: Users,
         },
         {
@@ -127,6 +129,11 @@ export default function AdminDashboard({
                         </p>
                     </div>
                     <div className="flex flex-wrap gap-2">
+                        {permissions.includes('ppdb.view') && (
+                            <Button asChild variant="accent" size="sm">
+                                <Link href="/admin/ppdb">Verifikasi PPDB ({metrics.pending_ppdb})</Link>
+                            </Button>
+                        )}
                         {permissions.includes('institution.view') && (
                             <Button asChild variant="outline" size="sm">
                                 <Link href="/admin/profil-lembaga">

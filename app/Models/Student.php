@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
@@ -38,6 +40,7 @@ class Student extends Model
         'postal_code',
         'education_program_id',
         'current_program_level_id',
+        'current_study_group_id',
         'enrolled_academic_year_id',
         'entry_date',
         'entry_type',
@@ -64,7 +67,7 @@ class Student extends Model
     {
         return LogOptions::defaults()
             ->useLogName('warga_belajar')
-            ->logOnly(['nis_local', 'full_name', 'education_program_id', 'current_program_level_id', 'status'])
+            ->logOnly(['nis_local', 'full_name', 'education_program_id', 'current_program_level_id', 'current_study_group_id', 'status'])
             ->logOnlyDirty()
             ->dontLogEmptyChanges()
             ->setDescriptionForEvent(fn (string $event): string => "Buku induk WB {$this->full_name} ({$event})");
@@ -108,5 +111,54 @@ class Student extends Model
     public function guardians(): HasMany
     {
         return $this->hasMany(StudentGuardian::class);
+    }
+
+    /**
+     * @return BelongsTo<StudyGroup, $this>
+     */
+    public function currentStudyGroup(): BelongsTo
+    {
+        return $this->belongsTo(StudyGroup::class, 'current_study_group_id');
+    }
+
+    /**
+     * @return HasMany<StudyGroupEnrollment, $this>
+     */
+    public function enrollments(): HasMany
+    {
+        return $this->hasMany(StudyGroupEnrollment::class);
+    }
+
+    /**
+     * @return HasMany<StudentStatusHistory, $this>
+     */
+    public function statusHistories(): HasMany
+    {
+        return $this->hasMany(StudentStatusHistory::class)->orderByDesc('effective_date')->orderByDesc('id');
+    }
+
+    /**
+     * @return MorphMany<PrivateDocument, $this>
+     */
+    public function documents(): MorphMany
+    {
+        return $this->morphMany(PrivateDocument::class, 'documentable')->orderBy('category');
+    }
+
+    /**
+     * @return HasOne<PpdbApplication, $this>
+     */
+    public function ppdbApplication(): HasOne
+    {
+        return $this->hasOne(PpdbApplication::class, 'converted_student_id');
+    }
+
+    public static function maskIdentifier(?string $value): ?string
+    {
+        if ($value === null || strlen($value) < 8) {
+            return $value;
+        }
+
+        return substr($value, 0, 6).str_repeat('*', strlen($value) - 8).substr($value, -2);
     }
 }

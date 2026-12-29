@@ -5,6 +5,10 @@ namespace App\Http\Controllers\Tutor;
 use App\Http\Controllers\Controller;
 use App\Models\CmsEvent;
 use App\Models\FacilityBooking;
+use App\Models\Semester;
+use App\Models\Student;
+use App\Models\StudyGroup;
+use App\Models\TeachingAssignment;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -15,6 +19,84 @@ class DashboardController extends Controller
     {
         $user = $request->user();
         $tutor = $user->tutor;
+        $activeSemester = Semester::query()->with('academicYear:id,name')->where('is_active', true)->first();
+
+        $homeroomStudyGroups = [];
+        $teachingAssignments = [];
+        $assignedStudents = [];
+        $totalWeeklyHours = 0.0;
+
+        if ($tutor) {
+            $homeroomCollection = StudyGroup::query()
+                ->where('homeroom_tutor_id', $tutor->id)
+                ->where('is_active', true)
+                ->with(['educationProgram:id,name', 'programLevel:id,name'])
+                ->withCount('activeStudents')
+                ->orderBy('name')
+                ->get();
+
+            $homeroomStudyGroups = $homeroomCollection->map(static fn (StudyGroup $group): array => [
+                'id' => $group->id,
+                'code' => $group->code,
+                'name' => $group->name,
+                'program_name' => $group->educationProgram?->name ?? '-',
+                'level_name' => $group->programLevel?->name ?? '-',
+                'default_learning_mode' => $group->default_learning_mode,
+                'active_students_count' => (int) $group->active_students_count,
+                'capacity' => $group->capacity,
+            ])->all();
+
+            $assignmentCollection = TeachingAssignment::query()
+                ->where('tutor_id', $tutor->id)
+                ->where('is_active', true)
+                ->when($activeSemester, fn ($q) => $q->where('semester_id', $activeSemester->id))
+                ->with([
+                    'studyGroup:id,name,code,education_program_id',
+                    'studyGroup.educationProgram:id,name',
+                    'subject:id,code,name,group_category',
+                ])
+                ->orderBy('study_group_id')
+                ->get();
+
+            $totalWeeklyHours = round((float) $assignmentCollection->sum('planned_weekly_hours'), 2);
+
+            $teachingAssignments = $assignmentCollection->map(static fn (TeachingAssignment $item): array => [
+                'id' => $item->id,
+                'study_group_id' => $item->study_group_id,
+                'study_group_name' => $item->studyGroup?->name ?? '-',
+                'program_name' => $item->studyGroup?->educationProgram?->name ?? '-',
+                'subject_code' => $item->subject?->code ?? '-',
+                'subject_name' => $item->subject?->name ?? '-',
+                'subject_category' => $item->subject?->group_category ?? 'umum',
+                'skk_weight' => $item->skk_weight,
+                'planned_weekly_hours' => (float) $item->planned_weekly_hours,
+                'learning_mode' => $item->learning_mode,
+            ])->all();
+
+            $studyGroupIds = $homeroomCollection->pluck('id')
+                ->merge($assignmentCollection->pluck('study_group_id'))
+                ->unique()
+                ->values();
+
+            if ($studyGroupIds->isNotEmpty()) {
+                $assignedStudents = Student::query()
+                    ->where('status', 'aktif')
+                    ->whereIn('current_study_group_id', $studyGroupIds)
+                    ->with(['currentStudyGroup:id,name', 'educationProgram:id,name'])
+                    ->orderBy('current_study_group_id')
+                    ->orderBy('full_name')
+                    ->get(['id', 'nis_local', 'full_name', 'gender', 'preferred_learning_mode', 'current_study_group_id', 'education_program_id'])
+                    ->map(static fn (Student $student): array => [
+                        'id' => $student->id,
+                        'nis_local' => $student->nis_local,
+                        'full_name' => $student->full_name,
+                        'gender' => $student->gender,
+                        'preferred_learning_mode' => $student->preferred_learning_mode,
+                        'study_group_name' => $student->currentStudyGroup?->name ?? '-',
+                        'program_name' => $student->educationProgram?->name ?? '-',
+                    ])->all();
+            }
+        }
 
         $upcomingEvents = CmsEvent::query()
             ->where('status', 'terbit')
@@ -58,6 +140,13 @@ class DashboardController extends Controller
                 'employment_status' => $tutor->employment_status,
                 'show_on_public_web' => $tutor->show_on_public_web,
             ] : null,
+            'activeSemesterLabel' => $activeSemester
+                ? ($activeSemester->academicYear?->name ?? '').' — '.$activeSemester->name
+                : null,
+            'totalWeeklyHours' => $totalWeeklyHours,
+            'homeroomStudyGroups' => $homeroomStudyGroups,
+            'teachingAssignments' => $teachingAssignments,
+            'assignedStudents' => $assignedStudents,
             'upcomingEvents' => $upcomingEvents,
             'myBookings' => $myBookings,
         ]);

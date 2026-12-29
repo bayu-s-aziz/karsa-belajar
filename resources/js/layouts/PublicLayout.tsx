@@ -203,7 +203,12 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
                         <div className="mt-3 flex flex-wrap gap-2 border-t border-slate-100 pt-3">
                             <Button asChild variant="accent" size="sm" className="flex-1">
                                 <Link href="/ppdb" onClick={() => setMobileOpen(false)}>
-                                    Info &amp; Daftar PPDB
+                                    Daftar PPDB
+                                </Link>
+                            </Button>
+                            <Button asChild variant="outline" size="sm" className="flex-1">
+                                <Link href="/ppdb/cek-status" onClick={() => setMobileOpen(false)}>
+                                    Cek Status PPDB
                                 </Link>
                             </Button>
                             <Button asChild variant="outline" size="sm" className="flex-1">
@@ -292,6 +297,11 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
                             <li>
                                 <Link href="/ppdb" className="text-slate-300 hover:text-white">
                                     Informasi &amp; Pendaftaran PPDB
+                                </Link>
+                            </li>
+                            <li>
+                                <Link href="/ppdb/cek-status" className="text-slate-300 hover:text-white">
+                                    Cek Status Pendaftaran PPDB
                                 </Link>
                             </li>
                             <li>

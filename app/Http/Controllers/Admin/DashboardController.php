@@ -11,8 +11,10 @@ use App\Models\EducationProgram;
 use App\Models\Facility;
 use App\Models\FacilityBooking;
 use App\Models\InstitutionProfile;
+use App\Models\PpdbApplication;
 use App\Models\PublicInquiry;
 use App\Models\Student;
+use App\Models\StudyGroup;
 use App\Models\TbmCollection;
 use App\Models\Tutor;
 use Illuminate\Http\Request;
@@ -56,6 +58,8 @@ class DashboardController extends Controller
             'tbm_titles' => TbmCollection::query()->count(),
             'pending_bookings' => FacilityBooking::query()->where('status', 'diajukan')->count(),
             'unread_inquiries' => PublicInquiry::query()->where('status', 'baru')->count(),
+            'pending_ppdb' => PpdbApplication::query()->whereIn('status', ['menunggu_verifikasi', 'perlu_revisi'])->count(),
+            'active_study_groups' => StudyGroup::query()->where('is_active', true)->count(),
         ];
 
         $recentInquiries = $user->can('inquiries.manage')

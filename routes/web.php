@@ -12,7 +12,11 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\EducationProgramController;
 use App\Http\Controllers\Admin\FacilityController;
 use App\Http\Controllers\Admin\InstitutionProfileController;
+use App\Http\Controllers\Admin\PpdbManagementController;
 use App\Http\Controllers\Admin\PublicInquiryController;
+use App\Http\Controllers\Admin\StudentController;
+use App\Http\Controllers\Admin\StudyGroupController;
+use App\Http\Controllers\Admin\TutorController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AccountProfileController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
@@ -28,7 +32,8 @@ use App\Http\Controllers\PublicSite\GalleryPageController;
 use App\Http\Controllers\PublicSite\HomeController;
 use App\Http\Controllers\PublicSite\InstitutionProfilePageController;
 use App\Http\Controllers\PublicSite\PostPageController;
-use App\Http\Controllers\PublicSite\PpdbInfoPageController;
+use App\Http\Controllers\PublicSite\PpdbController;
+use App\Http\Controllers\PublicSite\PpdbStatusController;
 use App\Http\Controllers\PublicSite\ProgramPageController;
 use App\Http\Controllers\PublicSite\SitemapController;
 use App\Http\Controllers\Tutor\DashboardController as TutorDashboardController;
@@ -56,7 +61,22 @@ Route::get('/kontak', [ContactPageController::class, 'index'])->name('public.con
 Route::post('/kontak', [ContactPageController::class, 'store'])
     ->middleware([ProtectAgainstSpam::class, 'throttle:public-contact'])
     ->name('public.contact.store');
-Route::get('/ppdb', PpdbInfoPageController::class)->name('public.ppdb.info');
+
+Route::get('/ppdb', [PpdbController::class, 'create'])->name('public.ppdb.info');
+Route::post('/ppdb', [PpdbController::class, 'store'])
+    ->middleware([ProtectAgainstSpam::class, 'throttle:public-ppdb'])
+    ->name('public.ppdb.store');
+Route::get('/ppdb/cek-status', [PpdbStatusController::class, 'index'])->name('public.ppdb.status.index');
+Route::post('/ppdb/cek-status', [PpdbStatusController::class, 'check'])
+    ->middleware('throttle:public-ppdb-check')
+    ->name('public.ppdb.status.check');
+Route::post('/ppdb/cek-status/{registrationNumber}/revisi', [PpdbStatusController::class, 'reupload'])
+    ->middleware('throttle:public-ppdb')
+    ->name('public.ppdb.status.reupload');
+Route::get('/ppdb/bukti/{registrationNumber}', [PpdbStatusController::class, 'proofPdf'])
+    ->middleware('signed')
+    ->name('public.ppdb.proof-pdf');
+
 Route::get('/verifikasi', [DocumentVerificationController::class, 'index'])
     ->middleware('throttle:public-verify')
     ->name('public.verification.index');
@@ -115,6 +135,46 @@ Route::prefix('admin')
         Route::post('/program-pendidikan', [EducationProgramController::class, 'store'])->name('programs.store');
         Route::post('/program-pendidikan/{program}', [EducationProgramController::class, 'update'])->name('programs.update');
         Route::delete('/program-pendidikan/{program}', [EducationProgramController::class, 'destroy'])->name('programs.destroy');
+
+        /*
+        |--------------------------------------------------------------------------
+        | Modul C & D: PPDB, Buku Induk Warga Belajar, Rombel & Tutor/PTK
+        |--------------------------------------------------------------------------
+        */
+        Route::get('/ppdb', [PpdbManagementController::class, 'index'])->name('ppdb.index');
+        Route::get('/ppdb/tambah', [PpdbManagementController::class, 'createOffline'])->name('ppdb.offline.create');
+        Route::post('/ppdb/tambah', [PpdbManagementController::class, 'storeOffline'])->name('ppdb.offline.store');
+        Route::post('/ppdb/gelombang', [PpdbManagementController::class, 'storeWave'])->name('ppdb.waves.store');
+        Route::put('/ppdb/gelombang/{wave}', [PpdbManagementController::class, 'updateWave'])->name('ppdb.waves.update');
+        Route::get('/ppdb/{application}', [PpdbManagementController::class, 'show'])->name('ppdb.show');
+        Route::post('/ppdb/{application}/verifikasi', [PpdbManagementController::class, 'verify'])->name('ppdb.verify');
+        Route::post('/ppdb/{application}/konversi', [PpdbManagementController::class, 'convert'])->name('ppdb.convert');
+        Route::get('/ppdb/{application}/bukti-pdf', [PpdbManagementController::class, 'proofPdf'])->name('ppdb.proof-pdf');
+
+        Route::get('/warga-belajar', [StudentController::class, 'index'])->name('students.index');
+        Route::post('/warga-belajar', [StudentController::class, 'store'])->name('students.store');
+        Route::get('/warga-belajar/{student}', [StudentController::class, 'show'])->name('students.show');
+        Route::put('/warga-belajar/{student}', [StudentController::class, 'update'])->name('students.update');
+        Route::post('/warga-belajar/{student}/mutasi', [StudentController::class, 'mutateStatus'])->name('students.mutate-status');
+        Route::post('/warga-belajar/{student}/wali', [StudentController::class, 'storeGuardian'])->name('students.guardians.store');
+        Route::delete('/warga-belajar/wali/{guardian}', [StudentController::class, 'destroyGuardian'])->name('students.guardians.destroy');
+        Route::post('/warga-belajar/{student}/dokumen', [StudentController::class, 'uploadDocument'])->name('students.documents.store');
+        Route::post('/warga-belajar/{student}/akun-portal', [StudentController::class, 'syncPortalAccount'])->name('students.portal-account.sync');
+
+        Route::get('/tutor', [TutorController::class, 'index'])->name('tutors.index');
+        Route::post('/tutor', [TutorController::class, 'store'])->name('tutors.store');
+        Route::get('/tutor/{tutor}', [TutorController::class, 'show'])->name('tutors.show');
+        Route::post('/tutor/{tutor}', [TutorController::class, 'update'])->name('tutors.update');
+        Route::delete('/tutor/{tutor}', [TutorController::class, 'destroy'])->name('tutors.destroy');
+        Route::post('/tutor/{tutor}/akun-portal', [TutorController::class, 'syncPortalAccount'])->name('tutors.portal-account.sync');
+        Route::post('/tutor/{tutor}/penugasan', [TutorController::class, 'storeAssignment'])->name('tutors.assignments.store');
+        Route::delete('/tutor/{tutor}/penugasan/{assignment}', [TutorController::class, 'destroyAssignment'])->name('tutors.assignments.destroy');
+        Route::post('/mata-pelajaran', [TutorController::class, 'storeSubject'])->name('subjects.store');
+
+        Route::get('/rombel', [StudyGroupController::class, 'index'])->name('study-groups.index');
+        Route::post('/rombel', [StudyGroupController::class, 'store'])->name('study-groups.store');
+        Route::put('/rombel/{studyGroup}', [StudyGroupController::class, 'update'])->name('study-groups.update');
+        Route::delete('/rombel/{studyGroup}', [StudyGroupController::class, 'destroy'])->name('study-groups.destroy');
 
         Route::get('/sarpras', [FacilityController::class, 'index'])->name('facilities.index');
         Route::post('/sarpras', [FacilityController::class, 'store'])->name('facilities.store');

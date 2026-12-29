@@ -37,4 +37,28 @@ class AcademicYear extends Model
     {
         return $this->hasMany(Student::class, 'enrolled_academic_year_id');
     }
+
+    /**
+     * @return HasMany<Semester, $this>
+     */
+    public function semesters(): HasMany
+    {
+        return $this->hasMany(Semester::class)->orderBy('term_number');
+    }
+
+    /**
+     * @return HasMany<StudyGroup, $this>
+     */
+    public function studyGroups(): HasMany
+    {
+        return $this->hasMany(StudyGroup::class);
+    }
+
+    /**
+     * @return HasMany<PpdbWave, $this>
+     */
+    public function ppdbWaves(): HasMany
+    {
+        return $this->hasMany(PpdbWave::class);
+    }
 }
