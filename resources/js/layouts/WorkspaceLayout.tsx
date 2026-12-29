@@ -3,11 +3,16 @@ import {
     BookMarked,
     BookOpen,
     Building2,
+    CalendarClock,
     CalendarDays,
+    CalendarRange,
     ClipboardCheck,
+    ClipboardList,
     Download,
     ExternalLink,
+    FileSpreadsheet,
     FileText,
+    FolderOpen,
     GraduationCap,
     HelpCircle,
     History,
@@ -266,6 +271,15 @@ export const ADMIN_NAV_SECTIONS: NavSection[] = [
         ],
     },
     {
+        title: 'Akademik & Kurikulum',
+        items: [
+            { label: 'Periode & Fase SKK', href: '/admin/akademik/periode', icon: CalendarRange, permission: 'curriculum.view' },
+            { label: 'Kurikulum Merdeka & SKK', href: '/admin/akademik/kurikulum', icon: FileSpreadsheet, permission: 'curriculum.view' },
+            { label: 'Jadwal Belajar 3 Modus', href: '/admin/akademik/jadwal', icon: CalendarClock, permission: 'schedules.view' },
+            { label: 'Monitoring Presensi & Jurnal', href: '/admin/akademik/presensi-jurnal', icon: ClipboardList, permission: 'attendance.monitor' },
+        ],
+    },
+    {
         title: 'Kelembagaan & Sarpras',
         items: [
             { label: 'Profil & Legalitas PKBM', href: '/admin/profil-lembaga', icon: Building2, permission: 'institution.view' },
@@ -300,6 +314,9 @@ export const TUTOR_NAV_SECTIONS: NavSection[] = [
         title: 'Workspace Pendidik',
         items: [
             { label: 'Ringkasan Tutor', href: '/tutor', icon: LayoutDashboard, exact: true },
+            { label: 'Jadwal Mengajar', href: '/tutor/jadwal', icon: CalendarClock },
+            { label: 'Presensi & Jurnal Mengajar', href: '/tutor/jurnal', icon: ClipboardList },
+            { label: 'Bank Modul & Penugasan', href: '/tutor/modul-tugas', icon: FolderOpen },
             { label: 'Peminjaman Ruang Belajar', href: '/tutor/peminjaman-ruang', icon: Warehouse },
         ],
     },
@@ -310,6 +327,8 @@ export const BELAJAR_NAV_SECTIONS: NavSection[] = [
         title: 'Portal Warga Belajar',
         items: [
             { label: 'Beranda Belajar', href: '/belajar', icon: BookOpen, exact: true },
+            { label: 'Jadwal & Kehadiran', href: '/belajar/jadwal-kehadiran', icon: CalendarClock },
+            { label: 'Modul Ajar & Tugas', href: '/belajar/modul-tugas', icon: FolderOpen },
             { label: 'Katalog Buku TBM', href: '/belajar/tbm', icon: BookMarked },
         ],
     },

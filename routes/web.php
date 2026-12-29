@@ -1,6 +1,9 @@
 <?php
 
+use App\Http\Controllers\Admin\AcademicPeriodController;
+use App\Http\Controllers\Admin\AttendanceMonitoringController;
 use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\ClassScheduleController;
 use App\Http\Controllers\Admin\Cms\AlumniTestimonialController;
 use App\Http\Controllers\Admin\Cms\CmsAlbumController;
 use App\Http\Controllers\Admin\Cms\CmsCategoryController;
@@ -8,6 +11,7 @@ use App\Http\Controllers\Admin\Cms\CmsDownloadController;
 use App\Http\Controllers\Admin\Cms\CmsEventController;
 use App\Http\Controllers\Admin\Cms\CmsFaqController;
 use App\Http\Controllers\Admin\Cms\CmsPostController;
+use App\Http\Controllers\Admin\CurriculumController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\EducationProgramController;
 use App\Http\Controllers\Admin\FacilityController;
@@ -21,6 +25,8 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AccountProfileController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Belajar\DashboardController as BelajarDashboardController;
+use App\Http\Controllers\Belajar\LearningMaterialController as BelajarLearningMaterialController;
+use App\Http\Controllers\Belajar\ScheduleAttendanceController as BelajarScheduleAttendanceController;
 use App\Http\Controllers\Belajar\TbmCatalogController;
 use App\Http\Controllers\PrivateMediaController;
 use App\Http\Controllers\PublicSite\ContactPageController;
@@ -38,6 +44,9 @@ use App\Http\Controllers\PublicSite\ProgramPageController;
 use App\Http\Controllers\PublicSite\SitemapController;
 use App\Http\Controllers\Tutor\DashboardController as TutorDashboardController;
 use App\Http\Controllers\Tutor\FacilityBookingController as TutorFacilityBookingController;
+use App\Http\Controllers\Tutor\JournalAttendanceController as TutorJournalAttendanceController;
+use App\Http\Controllers\Tutor\LearningMaterialController as TutorLearningMaterialController;
+use App\Http\Controllers\Tutor\ScheduleController as TutorScheduleController;
 use Illuminate\Support\Facades\Route;
 use Spatie\Honeypot\ProtectAgainstSpam;
 
@@ -176,6 +185,35 @@ Route::prefix('admin')
         Route::put('/rombel/{studyGroup}', [StudyGroupController::class, 'update'])->name('study-groups.update');
         Route::delete('/rombel/{studyGroup}', [StudyGroupController::class, 'destroy'])->name('study-groups.destroy');
 
+        /*
+        |--------------------------------------------------------------------------
+        | Modul E: Akademik Kesetaraan, Kurikulum Merdeka, SKK, Jadwal & Presensi
+        |--------------------------------------------------------------------------
+        */
+        Route::get('/akademik/periode', [AcademicPeriodController::class, 'index'])->name('academic-periods.index');
+        Route::post('/akademik/tahun-ajaran', [AcademicPeriodController::class, 'storeYear'])->name('academic-years.store');
+        Route::put('/akademik/tahun-ajaran/{academicYear}', [AcademicPeriodController::class, 'updateYear'])->name('academic-years.update');
+        Route::post('/akademik/tahun-ajaran/{academicYear}/aktifkan', [AcademicPeriodController::class, 'activateYear'])->name('academic-years.activate');
+        Route::post('/akademik/semester', [AcademicPeriodController::class, 'storeSemester'])->name('semesters.store');
+        Route::put('/akademik/semester/{semester}', [AcademicPeriodController::class, 'updateSemester'])->name('semesters.update');
+        Route::post('/akademik/semester/{semester}/aktifkan', [AcademicPeriodController::class, 'activateSemester'])->name('semesters.activate');
+        Route::post('/akademik/fase', [AcademicPeriodController::class, 'storeLevel'])->name('program-levels.store');
+        Route::put('/akademik/fase/{programLevel}', [AcademicPeriodController::class, 'updateLevel'])->name('program-levels.update');
+
+        Route::get('/akademik/kurikulum', [CurriculumController::class, 'index'])->name('curriculum.index');
+        Route::post('/akademik/mata-pelajaran', [CurriculumController::class, 'storeSubject'])->name('curriculum.subjects.store');
+        Route::put('/akademik/mata-pelajaran/{subject}', [CurriculumController::class, 'updateSubject'])->name('curriculum.subjects.update');
+        Route::delete('/akademik/mata-pelajaran/{subject}', [CurriculumController::class, 'destroySubject'])->name('curriculum.subjects.destroy');
+        Route::post('/akademik/alokasi-skk', [CurriculumController::class, 'upsertAllocation'])->name('curriculum.allocations.upsert');
+        Route::delete('/akademik/alokasi-skk/{allocation}', [CurriculumController::class, 'destroyAllocation'])->name('curriculum.allocations.destroy');
+
+        Route::get('/akademik/jadwal', [ClassScheduleController::class, 'index'])->name('schedules.index');
+        Route::post('/akademik/jadwal', [ClassScheduleController::class, 'store'])->name('schedules.store');
+        Route::put('/akademik/jadwal/{schedule}', [ClassScheduleController::class, 'update'])->name('schedules.update');
+        Route::delete('/akademik/jadwal/{schedule}', [ClassScheduleController::class, 'destroy'])->name('schedules.destroy');
+
+        Route::get('/akademik/presensi-jurnal', [AttendanceMonitoringController::class, 'index'])->name('attendance.index');
+
         Route::get('/sarpras', [FacilityController::class, 'index'])->name('facilities.index');
         Route::post('/sarpras', [FacilityController::class, 'store'])->name('facilities.store');
         Route::put('/sarpras/{facility}', [FacilityController::class, 'update'])->name('facilities.update');
@@ -246,6 +284,23 @@ Route::prefix('tutor')
     ->middleware(['auth', 'portal:tutor'])
     ->group(function (): void {
         Route::get('/', TutorDashboardController::class)->name('dashboard');
+        Route::get('/jadwal', [TutorScheduleController::class, 'index'])->name('schedules.index');
+        Route::get('/jurnal', [TutorJournalAttendanceController::class, 'index'])->name('journals.index');
+        Route::get('/jurnal/tambah', [TutorJournalAttendanceController::class, 'create'])->name('journals.create');
+        Route::post('/jurnal', [TutorJournalAttendanceController::class, 'store'])->name('journals.store');
+        Route::get('/jurnal/{journal}/ubah', [TutorJournalAttendanceController::class, 'edit'])->name('journals.edit');
+        Route::put('/jurnal/{journal}', [TutorJournalAttendanceController::class, 'update'])->name('journals.update');
+
+        Route::get('/modul-tugas', [TutorLearningMaterialController::class, 'index'])->name('materials.index');
+        Route::post('/modul', [TutorLearningMaterialController::class, 'storeModule'])->name('modules.store');
+        Route::post('/modul/{module}', [TutorLearningMaterialController::class, 'updateModule'])->name('modules.update');
+        Route::delete('/modul/{module}', [TutorLearningMaterialController::class, 'destroyModule'])->name('modules.destroy');
+        Route::post('/tugas', [TutorLearningMaterialController::class, 'storeAssignment'])->name('assignments.store');
+        Route::post('/tugas/{assignment}', [TutorLearningMaterialController::class, 'updateAssignment'])->name('assignments.update');
+        Route::delete('/tugas/{assignment}', [TutorLearningMaterialController::class, 'destroyAssignment'])->name('assignments.destroy');
+        Route::get('/tugas/{assignment}', [TutorLearningMaterialController::class, 'showAssignment'])->name('assignments.show');
+        Route::post('/tugas/{assignment}/penilaian/{submission}', [TutorLearningMaterialController::class, 'gradeSubmission'])->name('assignments.grade');
+
         Route::get('/peminjaman-ruang', [TutorFacilityBookingController::class, 'index'])->name('bookings.index');
         Route::post('/peminjaman-ruang', [TutorFacilityBookingController::class, 'store'])->name('bookings.store');
         Route::patch('/peminjaman-ruang/{booking}/batal', [TutorFacilityBookingController::class, 'cancel'])->name('bookings.cancel');
@@ -261,5 +316,9 @@ Route::prefix('belajar')
     ->middleware(['auth', 'portal:belajar'])
     ->group(function (): void {
         Route::get('/', BelajarDashboardController::class)->name('dashboard');
+        Route::get('/jadwal-kehadiran', [BelajarScheduleAttendanceController::class, 'index'])->name('schedule-attendance.index');
+        Route::get('/modul-tugas', [BelajarLearningMaterialController::class, 'index'])->name('materials.index');
+        Route::get('/tugas/{assignment}', [BelajarLearningMaterialController::class, 'showAssignment'])->name('assignments.show');
+        Route::post('/tugas/{assignment}/kumpul', [BelajarLearningMaterialController::class, 'submitAssignment'])->name('assignments.submit');
         Route::get('/tbm', TbmCatalogController::class)->name('tbm.index');
     });

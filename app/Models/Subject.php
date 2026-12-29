@@ -48,4 +48,12 @@ class Subject extends Model
     {
         return $this->hasMany(TeachingAssignment::class);
     }
+
+    /**
+     * @return HasMany<CurriculumSkkAllocation, $this>
+     */
+    public function skkAllocations(): HasMany
+    {
+        return $this->hasMany(CurriculumSkkAllocation::class);
+    }
 }

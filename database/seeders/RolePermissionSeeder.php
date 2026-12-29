@@ -45,6 +45,13 @@ class RolePermissionSeeder extends Seeder
             'tutors.assign',
             'study_groups.view',
             'study_groups.manage',
+            // Fase 3: Modul E (Akademik, Kurikulum Merdeka, SKK, Jadwal, Presensi & Modul)
+            'academic_periods.manage',
+            'curriculum.view',
+            'curriculum.manage',
+            'schedules.view',
+            'schedules.manage',
+            'attendance.monitor',
         ];
 
         foreach ($permissions as $permission) {
@@ -76,6 +83,12 @@ class RolePermissionSeeder extends Seeder
                 'tutors.assign',
                 'study_groups.view',
                 'study_groups.manage',
+                'academic_periods.manage',
+                'curriculum.view',
+                'curriculum.manage',
+                'schedules.view',
+                'schedules.manage',
+                'attendance.monitor',
             ],
             UserRole::Bendahara->value => [
                 'institution.view',
@@ -85,6 +98,9 @@ class RolePermissionSeeder extends Seeder
                 'tutors.view',
                 'tutors.view_sensitive',
                 'study_groups.view',
+                'curriculum.view',
+                'schedules.view',
+                'attendance.monitor',
             ],
             UserRole::StafTu->value => [
                 'institution.view',
@@ -99,6 +115,10 @@ class RolePermissionSeeder extends Seeder
                 'students.view',
                 'tutors.view',
                 'study_groups.view',
+                'curriculum.view',
+                'schedules.view',
+                'schedules.manage',
+                'attendance.monitor',
             ],
             UserRole::AdminCms->value => [
                 'institution.view',

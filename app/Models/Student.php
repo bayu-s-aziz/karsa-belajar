@@ -153,6 +153,22 @@ class Student extends Model
         return $this->hasOne(PpdbApplication::class, 'converted_student_id');
     }
 
+    /**
+     * @return HasMany<StudentAttendance, $this>
+     */
+    public function attendances(): HasMany
+    {
+        return $this->hasMany(StudentAttendance::class);
+    }
+
+    /**
+     * @return HasMany<AssignmentSubmission, $this>
+     */
+    public function assignmentSubmissions(): HasMany
+    {
+        return $this->hasMany(AssignmentSubmission::class);
+    }
+
     public static function maskIdentifier(?string $value): ?string
     {
         if ($value === null || strlen($value) < 8) {

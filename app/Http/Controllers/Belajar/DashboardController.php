@@ -3,10 +3,16 @@
 namespace App\Http\Controllers\Belajar;
 
 use App\Http\Controllers\Controller;
+use App\Models\AssignmentSubmission;
+use App\Models\ClassSchedule;
 use App\Models\CmsDownload;
 use App\Models\CmsEvent;
+use App\Models\LearningAssignment;
+use App\Models\Semester;
 use App\Models\Student;
+use App\Models\StudentAttendance;
 use App\Models\TbmCollection;
+use App\Models\TeachingAssignment;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -42,22 +48,76 @@ class DashboardController extends Controller
             }
         }
 
-        $studentCards = $students->map(static fn (Student $student): array => [
-            'id' => $student->id,
-            'nis_local' => $student->nis_local,
-            'nisn' => $student->nisn,
-            'full_name' => $student->full_name,
-            'status' => $student->status,
-            'preferred_learning_mode' => $student->preferred_learning_mode,
-            'program_name' => $student->educationProgram?->name ?? '-',
-            'equivalency_label' => $student->educationProgram?->equivalency_label ?? '-',
-            'level_name' => $student->currentProgramLevel?->name ?? '-',
-            'phase_code' => $student->currentProgramLevel?->phase_code ?? '-',
-            'min_skk_required' => $student->currentProgramLevel?->min_skk_required ?? 0,
-            'study_group_name' => $student->currentStudyGroup?->name,
-            'homeroom_tutor_name' => $student->currentStudyGroup?->homeroomTutor?->displayName(),
-            'academic_year' => $student->enrolledAcademicYear?->name ?? '-',
-        ])->all();
+        $activeSemester = Semester::query()->where('is_active', true)->first();
+
+        $studentCards = $students->map(static function (Student $student) use ($activeSemester): array {
+            $attendanceRate = 0.0;
+            $activeSkkMapped = 0;
+            $pendingTasksCount = 0;
+            $schedulesCount = 0;
+
+            if ($student->current_study_group_id) {
+                $groupAssignments = TeachingAssignment::query()
+                    ->where('study_group_id', $student->current_study_group_id)
+                    ->where('is_active', true)
+                    ->when($activeSemester, fn ($q) => $q->where('semester_id', $activeSemester->id))
+                    ->get(['id', 'skk_weight']);
+
+                $assignmentIds = $groupAssignments->pluck('id')->all();
+                $activeSkkMapped = (int) $groupAssignments->sum('skk_weight');
+
+                if ($assignmentIds !== []) {
+                    $schedulesCount = ClassSchedule::query()
+                        ->whereIn('teaching_assignment_id', $assignmentIds)
+                        ->where('is_active', true)
+                        ->count();
+
+                    $attRows = StudentAttendance::query()
+                        ->where('student_id', $student->id)
+                        ->whereHas('journal', fn ($q) => $q->whereIn('teaching_assignment_id', $assignmentIds))
+                        ->get(['status']);
+                    $totalAtt = $attRows->count();
+                    $attendanceRate = $totalAtt > 0
+                        ? round(($attRows->where('status', 'hadir')->count() / $totalAtt) * 100, 1)
+                        : 0.0;
+
+                    $publishedTaskIds = LearningAssignment::query()
+                        ->whereIn('teaching_assignment_id', $assignmentIds)
+                        ->where('is_published', true)
+                        ->pluck('id')
+                        ->all();
+
+                    if ($publishedTaskIds !== []) {
+                        $submittedCount = AssignmentSubmission::query()
+                            ->where('student_id', $student->id)
+                            ->whereIn('learning_assignment_id', $publishedTaskIds)
+                            ->count();
+                        $pendingTasksCount = max(0, count($publishedTaskIds) - $submittedCount);
+                    }
+                }
+            }
+
+            return [
+                'id' => $student->id,
+                'nis_local' => $student->nis_local,
+                'nisn' => $student->nisn,
+                'full_name' => $student->full_name,
+                'status' => $student->status,
+                'preferred_learning_mode' => $student->preferred_learning_mode,
+                'program_name' => $student->educationProgram?->name ?? '-',
+                'equivalency_label' => $student->educationProgram?->equivalency_label ?? '-',
+                'level_name' => $student->currentProgramLevel?->name ?? '-',
+                'phase_code' => $student->currentProgramLevel?->phase_code ?? '-',
+                'min_skk_required' => $student->currentProgramLevel?->min_skk_required ?? 0,
+                'active_skk_mapped' => $activeSkkMapped,
+                'attendance_rate' => $attendanceRate,
+                'pending_tasks_count' => $pendingTasksCount,
+                'schedules_count' => $schedulesCount,
+                'study_group_name' => $student->currentStudyGroup?->name,
+                'homeroom_tutor_name' => $student->currentStudyGroup?->homeroomTutor?->displayName(),
+                'academic_year' => $student->enrolledAcademicYear?->name ?? '-',
+            ];
+        })->all();
 
         $upcomingEvents = CmsEvent::query()
             ->where('status', 'terbit')

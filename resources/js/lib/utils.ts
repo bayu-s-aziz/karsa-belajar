@@ -186,8 +186,91 @@ export function labelKategoriDokumen(category: string): string {
             return 'Rapor Terakhir';
         case 'surat_pindah':
             return 'Surat Pindah / Mutasi';
+        case 'modul_ajar':
+            return 'Modul Ajar Digital';
+        case 'lampiran_tugas':
+            return 'Lampiran Soal / Lembar Kerja';
+        case 'jawaban_tugas':
+            return 'Berkas Jawaban Warga Belajar';
         default:
             return category;
+    }
+}
+
+export function labelHari(day: number): string {
+    switch (day) {
+        case 1:
+            return 'Senin';
+        case 2:
+            return 'Selasa';
+        case 3:
+            return 'Rabu';
+        case 4:
+            return 'Kamis';
+        case 5:
+            return 'Jumat';
+        case 6:
+            return 'Sabtu';
+        case 7:
+            return 'Minggu';
+        default:
+            return `Hari ${day}`;
+    }
+}
+
+export function labelPresensi(status: string): string {
+    switch (status) {
+        case 'hadir':
+            return 'Hadir';
+        case 'izin':
+            return 'Izin';
+        case 'sakit':
+            return 'Sakit';
+        case 'alfa':
+            return 'Alfa';
+        default:
+            return status;
+    }
+}
+
+export function tonePresensi(status: string): NonNullable<BadgeProps['tone']> {
+    switch (status) {
+        case 'hadir':
+            return 'success';
+        case 'izin':
+            return 'info';
+        case 'sakit':
+            return 'warning';
+        case 'alfa':
+            return 'danger';
+        default:
+            return 'neutral';
+    }
+}
+
+export function labelStatusPengumpulan(status: string): string {
+    switch (status) {
+        case 'dikumpulkan':
+            return 'Sudah Dikumpulkan';
+        case 'dinilai':
+            return 'Sudah Dinilai';
+        case 'perlu_perbaikan':
+            return 'Perlu Perbaikan';
+        default:
+            return status;
+    }
+}
+
+export function toneStatusPengumpulan(status: string): NonNullable<BadgeProps['tone']> {
+    switch (status) {
+        case 'dinilai':
+            return 'success';
+        case 'dikumpulkan':
+            return 'info';
+        case 'perlu_perbaikan':
+            return 'warning';
+        default:
+            return 'neutral';
     }
 }
 

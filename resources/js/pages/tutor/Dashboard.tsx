@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { Award, BookOpen, Calendar, Clock, Layers, MapPin, Users, Warehouse } from 'lucide-react';
+import { Award, BookOpen, Calendar, CalendarClock, ClipboardList, Clock, FolderOpen, Layers, MapPin, Users, Warehouse } from 'lucide-react';
 import { SeoHead } from '@/components/common/SeoAndPagination';
 import { Button } from '@/components/ui/button';
 import { Badge, Card } from '@/components/ui/primitives';
@@ -20,6 +20,19 @@ interface TutorDashboardProps {
     } | null;
     activeSemesterLabel: string | null;
     totalWeeklyHours: number;
+    journalsRecordedCount: number;
+    pendingSubmissionsCount: number;
+    weeklySchedules: Array<{
+        id: number;
+        teaching_assignment_id: number;
+        day_name: string;
+        starts_time: string;
+        ends_time: string;
+        learning_mode: string;
+        facility_name: string | null;
+        study_group_name: string;
+        subject_name: string;
+    }>;
     homeroomStudyGroups: Array<{
         id: number;
         code: string;
@@ -73,6 +86,9 @@ export default function TutorDashboard({
     tutorProfile,
     activeSemesterLabel,
     totalWeeklyHours,
+    journalsRecordedCount,
+    pendingSubmissionsCount,
+    weeklySchedules,
     homeroomStudyGroups,
     teachingAssignments,
     assignedStudents,
@@ -92,12 +108,26 @@ export default function TutorDashboard({
                                 : 'Profil pendidik aktif, jadwal agenda akademik PKBM, serta status pengajuan ruang belajar.'}
                         </p>
                     </div>
-                    <Button asChild size="sm">
-                        <Link href="/tutor/peminjaman-ruang">
-                            <Warehouse className="h-4 w-4" aria-hidden="true" />
-                            Ajukan Pemakaian Ruang
-                        </Link>
-                    </Button>
+                    <div className="flex flex-wrap gap-2">
+                        <Button asChild size="sm">
+                            <Link href="/tutor/jurnal/tambah">
+                                <ClipboardList className="h-4 w-4" aria-hidden="true" />
+                                Isi Jurnal &amp; Presensi
+                            </Link>
+                        </Button>
+                        <Button asChild variant="outline" size="sm">
+                            <Link href="/tutor/modul-tugas">
+                                <FolderOpen className="h-4 w-4" aria-hidden="true" />
+                                Modul &amp; Tugas ({pendingSubmissionsCount} Baru)
+                            </Link>
+                        </Button>
+                        <Button asChild variant="outline" size="sm">
+                            <Link href="/tutor/peminjaman-ruang">
+                                <Warehouse className="h-4 w-4" aria-hidden="true" />
+                                Pinjam Ruang
+                            </Link>
+                        </Button>
+                    </div>
                 </div>
 
                 {tutorProfile && (
@@ -124,35 +154,73 @@ export default function TutorDashboard({
                                     {tutorProfile.nuptk ? ` • NUPTK ${tutorProfile.nuptk}` : ''}
                                 </p>
                             </div>
-                            <div className="grid grid-cols-3 gap-3 lg:col-span-5">
-                                <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5">
-                                    <div className="flex items-center gap-1.5 text-xs text-slate-500">
+                            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:col-span-5">
+                                <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                                    <div className="flex items-center gap-1 text-[11px] text-slate-500">
                                         <Clock className="h-3.5 w-3.5 text-[#14533D]" aria-hidden="true" />
-                                        Jam / Minggu
+                                        Jam / Mgg
                                     </div>
-                                    <p className="mt-1.5 font-mono text-xl font-bold text-slate-900 tabular-nums">
+                                    <p className="mt-1 font-mono text-lg font-bold text-slate-900 tabular-nums">
                                         {totalWeeklyHours}
                                     </p>
                                 </div>
-                                <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5">
-                                    <div className="flex items-center gap-1.5 text-xs text-slate-500">
+                                <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                                    <div className="flex items-center gap-1 text-[11px] text-slate-500">
                                         <BookOpen className="h-3.5 w-3.5 text-[#14533D]" aria-hidden="true" />
-                                        Kelas Ampu
+                                        Jurnal Sesi
                                     </div>
-                                    <p className="mt-1.5 font-mono text-xl font-bold text-slate-900 tabular-nums">
-                                        {teachingAssignments.length}
+                                    <p className="mt-1 font-mono text-lg font-bold text-slate-900 tabular-nums">
+                                        {journalsRecordedCount}
                                     </p>
                                 </div>
-                                <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5">
-                                    <div className="flex items-center gap-1.5 text-xs text-slate-500">
+                                <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                                    <div className="flex items-center gap-1 text-[11px] text-slate-500">
+                                        <FolderOpen className="h-3.5 w-3.5 text-[#B85D19]" aria-hidden="true" />
+                                        Perlu Nilai
+                                    </div>
+                                    <p className="mt-1 font-mono text-lg font-bold text-[#B85D19] tabular-nums">
+                                        {pendingSubmissionsCount}
+                                    </p>
+                                </div>
+                                <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                                    <div className="flex items-center gap-1 text-[11px] text-slate-500">
                                         <Users className="h-3.5 w-3.5 text-[#14533D]" aria-hidden="true" />
                                         WB Diampu
                                     </div>
-                                    <p className="mt-1.5 font-mono text-xl font-bold text-slate-900 tabular-nums">
+                                    <p className="mt-1 font-mono text-lg font-bold text-slate-900 tabular-nums">
                                         {assignedStudents.length}
                                     </p>
                                 </div>
                             </div>
+                        </div>
+                    </Card>
+                )}
+
+                {/* Weekly Schedule Strip */}
+                {weeklySchedules.length > 0 && (
+                    <Card className="p-5 space-y-3">
+                        <div className="flex items-center justify-between gap-2">
+                            <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
+                                <CalendarClock className="h-4 w-4 text-[#14533D]" aria-hidden="true" />
+                                Jadwal Mengajar Pekan Ini
+                            </h2>
+                            <Link href="/tutor/jadwal" className="text-xs font-semibold text-[#14533D] hover:underline">
+                                Lihat Semua Jadwal &rarr;
+                            </Link>
+                        </div>
+                        <div className="grid gap-3 md:grid-cols-3">
+                            {weeklySchedules.map((sch) => (
+                                <div key={sch.id} className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-xs space-y-1">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="font-bold text-[#14533D]">
+                                            {sch.day_name} • {sch.starts_time}–{sch.ends_time}
+                                        </span>
+                                        <Badge tone="neutral">{labelModusBelajar(sch.learning_mode)}</Badge>
+                                    </div>
+                                    <p className="font-semibold text-slate-900">{sch.subject_name}</p>
+                                    <p className="text-slate-600">{sch.study_group_name}</p>
+                                </div>
+                            ))}
                         </div>
                     </Card>
                 )}

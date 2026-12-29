@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
@@ -87,5 +88,37 @@ class TeachingAssignment extends Model
     public function tutor(): BelongsTo
     {
         return $this->belongsTo(Tutor::class);
+    }
+
+    /**
+     * @return HasMany<ClassSchedule, $this>
+     */
+    public function schedules(): HasMany
+    {
+        return $this->hasMany(ClassSchedule::class);
+    }
+
+    /**
+     * @return HasMany<TeachingJournal, $this>
+     */
+    public function journals(): HasMany
+    {
+        return $this->hasMany(TeachingJournal::class);
+    }
+
+    /**
+     * @return HasMany<LearningModule, $this>
+     */
+    public function learningModules(): HasMany
+    {
+        return $this->hasMany(LearningModule::class);
+    }
+
+    /**
+     * @return HasMany<LearningAssignment, $this>
+     */
+    public function learningAssignments(): HasMany
+    {
+        return $this->hasMany(LearningAssignment::class);
     }
 }

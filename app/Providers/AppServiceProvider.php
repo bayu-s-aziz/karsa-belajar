@@ -2,10 +2,13 @@
 
 namespace App\Providers;
 
+use App\Models\ClassSchedule;
 use App\Models\EducationProgram;
 use App\Models\Facility;
 use App\Models\FacilityBooking;
 use App\Models\InstitutionProfile;
+use App\Models\LearningAssignment;
+use App\Models\LearningModule;
 use App\Models\PpdbApplication;
 use App\Models\PpdbWave;
 use App\Models\PrivateDocument;
@@ -13,12 +16,16 @@ use App\Models\PublicInquiry;
 use App\Models\Student;
 use App\Models\StudyGroup;
 use App\Models\TbmCollection;
+use App\Models\TeachingJournal;
 use App\Models\Tutor;
 use App\Models\User;
+use App\Policies\ClassSchedulePolicy;
 use App\Policies\EducationProgramPolicy;
 use App\Policies\FacilityBookingPolicy;
 use App\Policies\FacilityPolicy;
 use App\Policies\InstitutionProfilePolicy;
+use App\Policies\LearningAssignmentPolicy;
+use App\Policies\LearningModulePolicy;
 use App\Policies\PpdbApplicationPolicy;
 use App\Policies\PpdbWavePolicy;
 use App\Policies\PrivateDocumentPolicy;
@@ -26,6 +33,7 @@ use App\Policies\PublicInquiryPolicy;
 use App\Policies\StudentPolicy;
 use App\Policies\StudyGroupPolicy;
 use App\Policies\TbmCollectionPolicy;
+use App\Policies\TeachingJournalPolicy;
 use App\Policies\TutorPolicy;
 use App\Policies\UserPolicy;
 use App\Services\PublicSiteCacheService;
@@ -65,6 +73,10 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Student::class, StudentPolicy::class);
         Gate::policy(Tutor::class, TutorPolicy::class);
         Gate::policy(StudyGroup::class, StudyGroupPolicy::class);
+        Gate::policy(ClassSchedule::class, ClassSchedulePolicy::class);
+        Gate::policy(TeachingJournal::class, TeachingJournalPolicy::class);
+        Gate::policy(LearningModule::class, LearningModulePolicy::class);
+        Gate::policy(LearningAssignment::class, LearningAssignmentPolicy::class);
 
         Gate::define('manage-cms', static fn (User $user): bool => $user->can('cms.manage'));
         Gate::define('view-audit-logs', static fn (User $user): bool => $user->can('audit.view'));

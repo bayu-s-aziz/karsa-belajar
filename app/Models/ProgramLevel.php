@@ -46,4 +46,20 @@ class ProgramLevel extends Model
     {
         return $this->hasMany(Student::class, 'current_program_level_id');
     }
+
+    /**
+     * @return HasMany<CurriculumSkkAllocation, $this>
+     */
+    public function skkAllocations(): HasMany
+    {
+        return $this->hasMany(CurriculumSkkAllocation::class);
+    }
+
+    /**
+     * @return HasMany<StudyGroup, $this>
+     */
+    public function studyGroups(): HasMany
+    {
+        return $this->hasMany(StudyGroup::class);
+    }
 }

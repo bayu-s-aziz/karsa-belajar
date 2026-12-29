@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { BookMarked, Calendar, Download, GraduationCap, MapPin } from 'lucide-react';
+import { BookMarked, Calendar, CalendarClock, Download, FolderOpen, GraduationCap, MapPin } from 'lucide-react';
 import { SeoHead } from '@/components/common/SeoAndPagination';
 import { Button } from '@/components/ui/button';
 import { Badge, Card } from '@/components/ui/primitives';
@@ -19,6 +19,10 @@ interface BelajarDashboardProps {
         level_name: string;
         phase_code: string;
         min_skk_required: number;
+        active_skk_mapped: number;
+        attendance_rate: number;
+        pending_tasks_count: number;
+        schedules_count: number;
         study_group_name: string | null;
         homeroom_tutor_name: string | null;
         academic_year: string;
@@ -58,12 +62,26 @@ export default function BelajarDashboard({
                             Informasi status kepesertaan Warga Belajar, panduan belajar, agenda kegiatan, dan akses katalog TBM.
                         </p>
                     </div>
-                    <Button asChild size="sm">
-                        <Link href="/belajar/tbm">
-                            <BookMarked className="h-4 w-4" aria-hidden="true" />
-                            Jelajahi Katalog TBM ({tbmAvailableCount} Judul)
-                        </Link>
-                    </Button>
+                    <div className="flex flex-wrap gap-2">
+                        <Button asChild size="sm">
+                            <Link href="/belajar/modul-tugas">
+                                <FolderOpen className="h-4 w-4" aria-hidden="true" />
+                                Modul &amp; Tugas
+                            </Link>
+                        </Button>
+                        <Button asChild variant="outline" size="sm">
+                            <Link href="/belajar/jadwal-kehadiran">
+                                <CalendarClock className="h-4 w-4" aria-hidden="true" />
+                                Jadwal &amp; Presensi
+                            </Link>
+                        </Button>
+                        <Button asChild variant="outline" size="sm">
+                            <Link href="/belajar/tbm">
+                                <BookMarked className="h-4 w-4" aria-hidden="true" />
+                                TBM ({tbmAvailableCount})
+                            </Link>
+                        </Button>
+                    </div>
                 </div>
 
                 {/* Linked Student Profile Card(s) */}
@@ -108,9 +126,16 @@ export default function BelajarDashboard({
                                     </dd>
                                 </div>
                                 <div>
-                                    <dt className="text-slate-500">Target SKK Fase</dt>
+                                    <dt className="text-slate-500">Kehadiran Semester Ini</dt>
                                     <dd className="mt-0.5 font-mono font-bold text-[#14533D] tabular-nums">
-                                        {student.min_skk_required} SKK
+                                        {student.attendance_rate}% ({student.schedules_count} jadwal/mgg)
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt className="text-slate-500">Beban SKK / Tugas Aktif</dt>
+                                    <dd className="mt-0.5 font-mono font-semibold text-slate-900 tabular-nums">
+                                        {student.active_skk_mapped}/{student.min_skk_required} SKK &bull;{' '}
+                                        <span className="text-[#B85D19]">{student.pending_tasks_count} tugas terbuka</span>
                                     </dd>
                                 </div>
                                 <div>

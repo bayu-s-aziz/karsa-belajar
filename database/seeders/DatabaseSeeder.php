@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
             InstitutionAndFacilitySeeder::class,
             AcademicMasterAndPeopleSeeder::class,
             PpdbAndAcademicPlacementSeeder::class,
+            AcademicCurriculumScheduleAndModuleSeeder::class,
             CmsAndPublicContentSeeder::class,
         ]);
     }

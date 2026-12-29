@@ -3,12 +3,15 @@
 namespace App\Http\Controllers\Tutor;
 
 use App\Http\Controllers\Controller;
+use App\Models\AssignmentSubmission;
+use App\Models\ClassSchedule;
 use App\Models\CmsEvent;
 use App\Models\FacilityBooking;
 use App\Models\Semester;
 use App\Models\Student;
 use App\Models\StudyGroup;
 use App\Models\TeachingAssignment;
+use App\Models\TeachingJournal;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -24,6 +27,9 @@ class DashboardController extends Controller
         $homeroomStudyGroups = [];
         $teachingAssignments = [];
         $assignedStudents = [];
+        $weeklySchedules = [];
+        $journalsRecordedCount = 0;
+        $pendingSubmissionsCount = 0;
         $totalWeeklyHours = 0.0;
 
         if ($tutor) {
@@ -59,6 +65,42 @@ class DashboardController extends Controller
                 ->get();
 
             $totalWeeklyHours = round((float) $assignmentCollection->sum('planned_weekly_hours'), 2);
+            $myAssignmentIds = $assignmentCollection->pluck('id')->all();
+
+            if ($myAssignmentIds !== []) {
+                $journalsRecordedCount = TeachingJournal::query()
+                    ->whereIn('teaching_assignment_id', $myAssignmentIds)
+                    ->count();
+
+                $pendingSubmissionsCount = AssignmentSubmission::query()
+                    ->where('status', 'dikumpulkan')
+                    ->whereHas('learningAssignment', fn ($q) => $q->whereIn('teaching_assignment_id', $myAssignmentIds))
+                    ->count();
+
+                $weeklySchedules = ClassSchedule::query()
+                    ->whereIn('teaching_assignment_id', $myAssignmentIds)
+                    ->where('is_active', true)
+                    ->with([
+                        'facility:id,name',
+                        'teachingAssignment.studyGroup:id,name',
+                        'teachingAssignment.subject:id,name,code',
+                    ])
+                    ->orderBy('day_of_week')
+                    ->orderBy('starts_time')
+                    ->limit(6)
+                    ->get()
+                    ->map(static fn (ClassSchedule $s): array => [
+                        'id' => $s->id,
+                        'teaching_assignment_id' => $s->teaching_assignment_id,
+                        'day_name' => ClassSchedule::dayName($s->day_of_week),
+                        'starts_time' => substr((string) $s->starts_time, 0, 5),
+                        'ends_time' => substr((string) $s->ends_time, 0, 5),
+                        'learning_mode' => $s->learning_mode,
+                        'facility_name' => $s->facility?->name,
+                        'study_group_name' => $s->teachingAssignment?->studyGroup?->name ?? '-',
+                        'subject_name' => $s->teachingAssignment?->subject?->name ?? '-',
+                    ])->all();
+            }
 
             $teachingAssignments = $assignmentCollection->map(static fn (TeachingAssignment $item): array => [
                 'id' => $item->id,
@@ -144,6 +186,9 @@ class DashboardController extends Controller
                 ? ($activeSemester->academicYear?->name ?? '').' — '.$activeSemester->name
                 : null,
             'totalWeeklyHours' => $totalWeeklyHours,
+            'journalsRecordedCount' => $journalsRecordedCount,
+            'pendingSubmissionsCount' => $pendingSubmissionsCount,
+            'weeklySchedules' => $weeklySchedules,
             'homeroomStudyGroups' => $homeroomStudyGroups,
             'teachingAssignments' => $teachingAssignments,
             'assignedStudents' => $assignedStudents,

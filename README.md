@@ -11,9 +11,9 @@
 ## Multi-Portal dalam Satu Aplikasi
 
 1. `/` — **Website Publik PKBM** (Beranda editorial, Profil & Legalitas, Program Pendidikan, Berita & Pengumuman, Agenda, Galeri Kegiatan, Unduhan Publik, FAQ, Kontak, PPDB Online Multi-Langkah, Cek Status Pendaftaran, Verifikasi QR Dokumen, dan `sitemap.xml`).
-2. `/admin` — **Workspace Manajemen** (Ketua PKBM, Operator Dapodik, Bendahara, Staf Tata Usaha, Admin Konten/CMS).
-3. `/tutor` — **Workspace Pendidik / Tutor**.
-4. `/belajar` — **Portal Warga Belajar & Orang Tua / Wali**.
+2. `/admin` — **Workspace Manajemen** (Ketua PKBM, Operator Dapodik, Bendahara, Staf Tata Usaha, Admin Konten/CMS): Pengelolaan Lembaga & Kop PDF, PPDB & Konversi Buku Induk WB, Rombel, Tutor/PTK, Periode Akademik, Kurikulum Merdeka & Pemetaan SKK, Jadwal Belajar 3 Modus, Monitoring Presensi & Jurnal, Sarpras/TBM, CMS Publik, dan Audit Log.
+3. `/tutor` — **Workspace Pendidik / Tutor**: Profil & Perwalian Rombel, Jadwal Mengajar 3 Modus, Input Cepat Presensi & Jurnal Mengajar, Bank Modul Ajar Digital, Penugasan & Penilaian Tugas WB, serta Peminjaman Ruang Belajar.
+4. `/belajar` — **Portal Warga Belajar & Orang Tua / Wali**: Identitas & Rombel WB, Jadwal Belajar 3 Modus & Rekap Kehadiran, Bank Modul Ajar Digital, Pengumpulan Tugas Mandiri & Umpan Balik Tutor, serta Katalog Buku TBM.
 
 ## Instalasi Lokal
 
@@ -34,13 +34,3 @@ php artisan test
 ./vendor/bin/pint --test
 npx tsc --noEmit && npm run lint && npm run build
 ```
-
-## Progres Pengembangan Bertahap
-
-- [x] **Fase 0:** Blueprint Arsitektur, Skema MySQL 8.4, Peta Situs Publik & Pemilihan Nama (*Karsa Belajar*)
-- [x] **Fase 1:** Fondasi Sistem, Auth, RBAC 8 Role, Audit Log, Private Storage Signed URL, Profil Lembaga & Kop PDF, Sarpras/TBM, Website Publik & CMS Penuh (Modul A & B)
-- [x] **Fase 2:** PPDB Online/Offline, Cek Status Publik, Buku Induk WB & Manajemen Tutor (Modul C & D)
-- [ ] **Fase 3:** Akademik Kesetaraan, Kurikulum Merdeka, SKK, Jadwal, Presensi & Modul Ajar (Modul E)
-- [ ] **Fase 4:** Penilaian, e-Rapor Kesetaraan PDF, UPK, Kelulusan & Verifikasi QR Publik (Modul F)
-- [ ] **Fase 5:** Keuangan, Tagihan, Beasiswa/Subsidi & Pelaporan BOP Kesetaraan ISAK 335 (Modul G)
-- [ ] **Fase 6:** Persuratan Otomatis, Alumni/Tracer Study, Dashboard Eksekutif & Ekspor Dapodik/BAN-PDM (Modul H & I)
