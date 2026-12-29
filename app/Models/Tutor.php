@@ -93,6 +93,14 @@ class Tutor extends Model
         return $this->hasMany(TeachingAssignment::class);
     }
 
+    /**
+     * @return HasMany<OfficialLetter, $this>
+     */
+    public function officialLetters(): HasMany
+    {
+        return $this->hasMany(OfficialLetter::class, 'recipient_tutor_id');
+    }
+
     public function displayName(): string
     {
         $parts = array_filter([

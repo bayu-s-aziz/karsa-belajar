@@ -87,7 +87,8 @@ class HomeController extends Controller
         $testimonials = AlumniTestimonial::query()
             ->where('is_published', true)
             ->orderBy('sort_order')
-            ->orderBy('id')
+            ->orderByDesc('updated_at')
+            ->orderByDesc('id')
             ->limit(4)
             ->get()
             ->map(static fn (AlumniTestimonial $item): array => [

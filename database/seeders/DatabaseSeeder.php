@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
             AssessmentEraporAndGraduationSeeder::class,
             FinanceBopAndScholarshipSeeder::class,
             CmsAndPublicContentSeeder::class,
+            LettersAlumniAndTracerSeeder::class,
         ]);
     }
 }

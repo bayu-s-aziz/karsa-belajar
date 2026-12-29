@@ -7,9 +7,11 @@ use App\Models\AssignmentSubmission;
 use App\Models\ClassSchedule;
 use App\Models\CmsEvent;
 use App\Models\FacilityBooking;
+use App\Models\OfficialLetter;
 use App\Models\Semester;
 use App\Models\Student;
 use App\Models\StudyGroup;
+use App\Models\SubjectAssessment;
 use App\Models\TeachingAssignment;
 use App\Models\TeachingJournal;
 use Illuminate\Http\Request;
@@ -28,6 +30,8 @@ class DashboardController extends Controller
         $teachingAssignments = [];
         $assignedStudents = [];
         $weeklySchedules = [];
+        $gradingProgress = [];
+        $assignmentLetters = [];
         $journalsRecordedCount = 0;
         $pendingSubmissionsCount = 0;
         $totalWeeklyHours = 0.0;
@@ -100,7 +104,56 @@ class DashboardController extends Controller
                         'study_group_name' => $s->teachingAssignment?->studyGroup?->name ?? '-',
                         'subject_name' => $s->teachingAssignment?->subject?->name ?? '-',
                     ])->all();
+
+                $groupIdsForProgress = $assignmentCollection->pluck('study_group_id')->unique()->values()->all();
+                $studentCountsByGroup = Student::query()
+                    ->where('status', 'aktif')
+                    ->whereIn('current_study_group_id', $groupIdsForProgress)
+                    ->selectRaw('current_study_group_id, COUNT(*) as total')
+                    ->groupBy('current_study_group_id')
+                    ->pluck('total', 'current_study_group_id')
+                    ->all();
+
+                $gradedCountsByAssignment = SubjectAssessment::query()
+                    ->whereIn('teaching_assignment_id', $myAssignmentIds)
+                    ->whereNotNull('final_score')
+                    ->selectRaw('teaching_assignment_id, COUNT(*) as total')
+                    ->groupBy('teaching_assignment_id')
+                    ->pluck('total', 'teaching_assignment_id')
+                    ->all();
+
+                $gradingProgress = $assignmentCollection->map(static function (TeachingAssignment $ta) use ($studentCountsByGroup, $gradedCountsByAssignment): array {
+                    $studentsTotal = (int) ($studentCountsByGroup[$ta->study_group_id] ?? 0);
+                    $gradedCount = min($studentsTotal, (int) ($gradedCountsByAssignment[$ta->id] ?? 0));
+
+                    return [
+                        'teaching_assignment_id' => $ta->id,
+                        'study_group_name' => $ta->studyGroup?->name ?? '-',
+                        'subject_name' => $ta->subject?->name ?? '-',
+                        'students_count' => $studentsTotal,
+                        'graded_count' => $gradedCount,
+                        'completion_pct' => $studentsTotal > 0 ? round(($gradedCount / $studentsTotal) * 100, 1) : 0.0,
+                        'gradebook_url' => route('tutor.assessments.gradebook', $ta),
+                    ];
+                })->all();
             }
+
+            $assignmentLetters = OfficialLetter::query()
+                ->where('recipient_tutor_id', $tutor->id)
+                ->where('status', 'terbit')
+                ->with('verification:id,verification_code')
+                ->orderByDesc('issued_date')
+                ->orderByDesc('id')
+                ->limit(5)
+                ->get()
+                ->map(static fn (OfficialLetter $letter): array => [
+                    'id' => $letter->id,
+                    'letter_number' => $letter->letter_number,
+                    'subject' => $letter->subject,
+                    'issued_date' => $letter->issued_date->toDateString(),
+                    'verification_code' => $letter->verification?->verification_code,
+                    'pdf_url' => route('tutor.letters.pdf', $letter),
+                ])->all();
 
             $teachingAssignments = $assignmentCollection->map(static fn (TeachingAssignment $item): array => [
                 'id' => $item->id,
@@ -189,6 +242,8 @@ class DashboardController extends Controller
             'journalsRecordedCount' => $journalsRecordedCount,
             'pendingSubmissionsCount' => $pendingSubmissionsCount,
             'weeklySchedules' => $weeklySchedules,
+            'gradingProgress' => $gradingProgress,
+            'assignmentLetters' => $assignmentLetters,
             'homeroomStudyGroups' => $homeroomStudyGroups,
             'teachingAssignments' => $teachingAssignments,
             'assignedStudents' => $assignedStudents,

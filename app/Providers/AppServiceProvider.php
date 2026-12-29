@@ -10,6 +10,7 @@ use App\Models\GraduationRecord;
 use App\Models\InstitutionProfile;
 use App\Models\LearningAssignment;
 use App\Models\LearningModule;
+use App\Models\OfficialLetter;
 use App\Models\PpdbApplication;
 use App\Models\PpdbWave;
 use App\Models\PrivateDocument;
@@ -32,6 +33,7 @@ use App\Policies\GraduationRecordPolicy;
 use App\Policies\InstitutionProfilePolicy;
 use App\Policies\LearningAssignmentPolicy;
 use App\Policies\LearningModulePolicy;
+use App\Policies\OfficialLetterPolicy;
 use App\Policies\PpdbApplicationPolicy;
 use App\Policies\PpdbWavePolicy;
 use App\Policies\PrivateDocumentPolicy;
@@ -92,6 +94,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(GraduationRecord::class, GraduationRecordPolicy::class);
         Gate::policy(StudentPayment::class, StudentPaymentPolicy::class);
         Gate::policy(StudentScholarship::class, StudentScholarshipPolicy::class);
+        Gate::policy(OfficialLetter::class, OfficialLetterPolicy::class);
 
         Gate::define('manage-cms', static fn (User $user): bool => $user->can('cms.manage'));
         Gate::define('view-audit-logs', static fn (User $user): bool => $user->can('audit.view'));

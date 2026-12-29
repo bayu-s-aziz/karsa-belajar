@@ -528,6 +528,98 @@ export function labelPosJuknisBop(category: string): string {
     }
 }
 
+export function labelJenisSurat(type: string): string {
+    switch (type) {
+        case 'aktif_belajar':
+            return 'Surat Keterangan Aktif Belajar';
+        case 'mutasi_pindah':
+            return 'Surat Keterangan Mutasi / Pindah';
+        case 'tugas_tutor':
+            return 'Surat Tugas Pendidik / Tutor';
+        case 'undangan_resmi':
+            return 'Surat Undangan Resmi PKBM';
+        case 'keterangan_lulus':
+            return 'Surat Keterangan Kelulusan / Pengantar SKL';
+        default:
+            return type;
+    }
+}
+
+export function labelStatusPengajuanSurat(status: string): string {
+    switch (status) {
+        case 'diajukan':
+            return 'Menunggu Verifikasi TU';
+        case 'disetujui':
+            return 'Disetujui & Terbit';
+        case 'ditolak':
+            return 'Ditolak';
+        default:
+            return status;
+    }
+}
+
+export function toneStatusPengajuanSurat(status: string): NonNullable<BadgeProps['tone']> {
+    switch (status) {
+        case 'disetujui':
+            return 'success';
+        case 'diajukan':
+            return 'warning';
+        case 'ditolak':
+            return 'danger';
+        default:
+            return 'neutral';
+    }
+}
+
+export function labelAktivitasAlumni(status: string): string {
+    switch (status) {
+        case 'lanjut_pendidikan':
+            return 'Melanjutkan Pendidikan / Kuliah';
+        case 'bekerja':
+            return 'Bekerja / Karyawan';
+        case 'wirausaha':
+            return 'Wirausaha / UMKM Mandiri';
+        case 'mencari_kerja':
+            return 'Persiapan / Mencari Kerja';
+        case 'lainnya':
+            return 'Kegiatan Keluarga / Sosial';
+        default:
+            return status;
+    }
+}
+
+export function labelRelevansiKeterampilan(relevance: string): string {
+    switch (relevance) {
+        case 'sangat_relevan':
+            return 'Sangat Relevan';
+        case 'relevan':
+            return 'Relevan';
+        case 'cukup_relevan':
+            return 'Cukup Relevan';
+        case 'tidak_relevan':
+            return 'Belum Relevan';
+        default:
+            return relevance;
+    }
+}
+
+export function labelRentangPenghasilan(bracket: string | null | undefined): string {
+    switch (bracket) {
+        case 'belum_berpenghasilan':
+            return 'Belum Berpenghasilan (Pelajar/Mahasiswa)';
+        case 'kurang_2jt':
+            return '< Rp 2.000.000 / bulan';
+        case '2jt_4jt':
+            return 'Rp 2.000.000 – Rp 4.000.000 / bulan';
+        case '4jt_7jt':
+            return 'Rp 4.000.000 – Rp 7.000.000 / bulan';
+        case 'diatas_7jt':
+            return '> Rp 7.000.000 / bulan';
+        default:
+            return '-';
+    }
+}
+
 export function whatsappUrl(number: string | null | undefined, text?: string): string {
     const cleaned = (number ?? '').replace(/\D+/g, '');
     const normalized = cleaned.startsWith('0') ? `62${cleaned.slice(1)}` : cleaned;

@@ -27,10 +27,13 @@ import {
     Layers,
     LayoutDashboard,
     LogOut,
+    MailCheck,
     Menu,
     MessageSquareQuote,
     Receipt,
+    Send,
     Tags,
+    TrendingUp,
     UserCheck,
     UserCog,
     Users,
@@ -298,6 +301,14 @@ export const ADMIN_NAV_SECTIONS: NavSection[] = [
         ],
     },
     {
+        title: 'Persuratan, Alumni & Pelaporan',
+        items: [
+            { label: 'Persuratan & Pengajuan WB', href: '/admin/persuratan', icon: MailCheck, permission: 'letters.view' },
+            { label: 'Alumni & Tracer Study', href: '/admin/alumni-tracer', icon: TrendingUp, permission: 'alumni.view' },
+            { label: 'Pusat Ekspor & Akreditasi', href: '/admin/ekspor', icon: FileSpreadsheet, permission: 'exports.view' },
+        ],
+    },
+    {
         title: 'Kelembagaan & Sarpras',
         items: [
             { label: 'Profil & Legalitas PKBM', href: '/admin/profil-lembaga', icon: Building2, permission: 'institution.view' },
@@ -350,6 +361,7 @@ export const BELAJAR_NAV_SECTIONS: NavSection[] = [
             { label: 'Modul Ajar & Tugas', href: '/belajar/modul-tugas', icon: FolderOpen },
             { label: 'Nilai, SKK & e-Rapor', href: '/belajar/nilai-rapor', icon: Award },
             { label: 'Tagihan & Kuitansi', href: '/belajar/keuangan', icon: Wallet },
+            { label: 'Pengajuan Surat & Alumni', href: '/belajar/persuratan', icon: Send },
             { label: 'Katalog Buku TBM', href: '/belajar/tbm', icon: BookMarked },
         ],
     },

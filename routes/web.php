@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AcademicPeriodController;
+use App\Http\Controllers\Admin\AlumniTracerController;
 use App\Http\Controllers\Admin\AttendanceMonitoringController;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\BillingAndPaymentController;
@@ -17,9 +18,11 @@ use App\Http\Controllers\Admin\CurriculumController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\EducationProgramController;
 use App\Http\Controllers\Admin\EraporController;
+use App\Http\Controllers\Admin\ExportCenterController;
 use App\Http\Controllers\Admin\FacilityController;
 use App\Http\Controllers\Admin\InstitutionProfileController;
 use App\Http\Controllers\Admin\LedgerAndBkuController;
+use App\Http\Controllers\Admin\OfficialLetterController;
 use App\Http\Controllers\Admin\PpdbManagementController;
 use App\Http\Controllers\Admin\PublicInquiryController;
 use App\Http\Controllers\Admin\ScholarshipController;
@@ -34,6 +37,7 @@ use App\Http\Controllers\Belajar\DashboardController as BelajarDashboardControll
 use App\Http\Controllers\Belajar\FinancePortalController as BelajarFinancePortalController;
 use App\Http\Controllers\Belajar\GradeAndReportController as BelajarGradeAndReportController;
 use App\Http\Controllers\Belajar\LearningMaterialController as BelajarLearningMaterialController;
+use App\Http\Controllers\Belajar\LetterAndAlumniController as BelajarLetterAndAlumniController;
 use App\Http\Controllers\Belajar\ScheduleAttendanceController as BelajarScheduleAttendanceController;
 use App\Http\Controllers\Belajar\TbmCatalogController;
 use App\Http\Controllers\PrivateMediaController;
@@ -51,6 +55,7 @@ use App\Http\Controllers\PublicSite\PpdbStatusController;
 use App\Http\Controllers\PublicSite\ProgramPageController;
 use App\Http\Controllers\PublicSite\SitemapController;
 use App\Http\Controllers\Tutor\AssessmentController as TutorAssessmentController;
+use App\Http\Controllers\Tutor\AssignmentLetterController as TutorAssignmentLetterController;
 use App\Http\Controllers\Tutor\DashboardController as TutorDashboardController;
 use App\Http\Controllers\Tutor\FacilityBookingController as TutorFacilityBookingController;
 use App\Http\Controllers\Tutor\JournalAttendanceController as TutorJournalAttendanceController;
@@ -281,6 +286,30 @@ Route::prefix('admin')
             Route::get('/kas-jurnal/bku-excel', [LedgerAndBkuController::class, 'bkuExcel'])->name('ledger.bku-excel');
         });
 
+        /*
+        |--------------------------------------------------------------------------
+        | Modul H & I: Persuratan Otomatis, Alumni & Tracer Study, Pusat Ekspor
+        |--------------------------------------------------------------------------
+        */
+        Route::get('/persuratan', [OfficialLetterController::class, 'index'])->name('letters.index');
+        Route::post('/persuratan', [OfficialLetterController::class, 'store'])->name('letters.store');
+        Route::post('/persuratan/pengajuan/{letterRequest}/proses', [OfficialLetterController::class, 'reviewRequest'])->name('letters.requests.review');
+        Route::post('/persuratan/{letter}/cabut', [OfficialLetterController::class, 'revoke'])->name('letters.revoke');
+        Route::get('/persuratan/{letter}/pdf', [OfficialLetterController::class, 'pdf'])->name('letters.pdf');
+
+        Route::get('/alumni-tracer', [AlumniTracerController::class, 'index'])->name('alumni.index');
+        Route::post('/alumni-tracer/{student}', [AlumniTracerController::class, 'upsert'])->name('alumni.upsert');
+
+        Route::prefix('ekspor')->name('exports.')->group(function (): void {
+            Route::get('/', [ExportCenterController::class, 'index'])->name('index');
+            Route::get('/dapodik-excel', [ExportCenterController::class, 'dapodikExcel'])->name('dapodik-excel');
+            Route::get('/dapodik-csv', [ExportCenterController::class, 'dapodikCsv'])->name('dapodik-csv');
+            Route::get('/peserta-upk-excel', [ExportCenterController::class, 'upkExcel'])->name('upk-excel');
+            Route::get('/peserta-upk-pdf', [ExportCenterController::class, 'upkPdf'])->name('upk-pdf');
+            Route::get('/akreditasi-banpdm-excel', [ExportCenterController::class, 'accreditationExcel'])->name('accreditation-excel');
+            Route::get('/akreditasi-banpdm-pdf', [ExportCenterController::class, 'accreditationPdf'])->name('accreditation-pdf');
+        });
+
         Route::get('/sarpras', [FacilityController::class, 'index'])->name('facilities.index');
         Route::post('/sarpras', [FacilityController::class, 'store'])->name('facilities.store');
         Route::put('/sarpras/{facility}', [FacilityController::class, 'update'])->name('facilities.update');
@@ -373,6 +402,7 @@ Route::prefix('tutor')
         Route::post('/penilaian/kelas/{teachingAssignment}', [TutorAssessmentController::class, 'save'])->name('assessments.save');
         Route::post('/penilaian/wali-rombel/{studyGroup}', [TutorAssessmentController::class, 'saveHomeroomNotes'])->name('assessments.homeroom.save');
         Route::get('/penilaian/rapor/{report}/pdf', [TutorAssessmentController::class, 'eraporPdf'])->name('assessments.erapor.pdf');
+        Route::get('/surat-tugas/{letter}/pdf', [TutorAssignmentLetterController::class, 'pdf'])->name('letters.pdf');
 
         Route::get('/peminjaman-ruang', [TutorFacilityBookingController::class, 'index'])->name('bookings.index');
         Route::post('/peminjaman-ruang', [TutorFacilityBookingController::class, 'store'])->name('bookings.store');
@@ -399,5 +429,9 @@ Route::prefix('belajar')
         Route::get('/keuangan', [BelajarFinancePortalController::class, 'index'])->name('finance.index');
         Route::post('/keuangan/bukti-bayar', [BelajarFinancePortalController::class, 'submitProof'])->name('finance.submit-proof');
         Route::get('/keuangan/kuitansi/{payment}/pdf', [BelajarFinancePortalController::class, 'receiptPdf'])->name('finance.receipt-pdf');
+        Route::get('/persuratan', [BelajarLetterAndAlumniController::class, 'index'])->name('letters.index');
+        Route::post('/persuratan/pengajuan', [BelajarLetterAndAlumniController::class, 'storeRequest'])->name('letters.requests.store');
+        Route::post('/persuratan/tracer-alumni', [BelajarLetterAndAlumniController::class, 'saveTracer'])->name('letters.tracer.save');
+        Route::get('/persuratan/{letter}/pdf', [BelajarLetterAndAlumniController::class, 'pdf'])->name('letters.pdf');
         Route::get('/tbm', TbmCatalogController::class)->name('tbm.index');
     });

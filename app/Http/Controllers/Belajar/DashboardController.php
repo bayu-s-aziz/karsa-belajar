@@ -8,9 +8,13 @@ use App\Models\ClassSchedule;
 use App\Models\CmsDownload;
 use App\Models\CmsEvent;
 use App\Models\LearningAssignment;
+use App\Models\LearningModule;
+use App\Models\LetterRequest;
 use App\Models\Semester;
 use App\Models\Student;
 use App\Models\StudentAttendance;
+use App\Models\StudentInvoice;
+use App\Models\SubjectAssessment;
 use App\Models\TbmCollection;
 use App\Models\TeachingAssignment;
 use Illuminate\Http\Request;
@@ -49,6 +53,7 @@ class DashboardController extends Controller
         }
 
         $activeSemester = Semester::query()->where('is_active', true)->first();
+        $allGroupIds = $students->pluck('current_study_group_id')->filter()->unique()->values()->all();
 
         $studentCards = $students->map(static function (Student $student) use ($activeSemester): array {
             $attendanceRate = 0.0;
@@ -97,6 +102,26 @@ class DashboardController extends Controller
                 }
             }
 
+            $earnedSkkCumulative = (int) SubjectAssessment::query()
+                ->where('student_id', $student->id)
+                ->where('is_skk_achieved', true)
+                ->sum('skk_earned');
+
+            $openInvoices = StudentInvoice::query()
+                ->where('student_id', $student->id)
+                ->whereIn('status', ['belum_bayar', 'sebagian'])
+                ->get(['net_amount', 'paid_amount']);
+
+            $outstandingInvoiceAmount = round(
+                (float) $openInvoices->sum(static fn (StudentInvoice $inv): float => max(0.0, (float) $inv->net_amount - (float) $inv->paid_amount)),
+                2,
+            );
+
+            $pendingLetterRequestsCount = LetterRequest::query()
+                ->where('student_id', $student->id)
+                ->where('status', 'diajukan')
+                ->count();
+
             return [
                 'id' => $student->id,
                 'nis_local' => $student->nis_local,
@@ -109,15 +134,40 @@ class DashboardController extends Controller
                 'level_name' => $student->currentProgramLevel?->name ?? '-',
                 'phase_code' => $student->currentProgramLevel?->phase_code ?? '-',
                 'min_skk_required' => $student->currentProgramLevel?->min_skk_required ?? 0,
+                'total_skk_target' => (int) ($student->educationProgram?->total_skk_target ?? 0),
+                'earned_skk_cumulative' => $earnedSkkCumulative,
                 'active_skk_mapped' => $activeSkkMapped,
                 'attendance_rate' => $attendanceRate,
                 'pending_tasks_count' => $pendingTasksCount,
                 'schedules_count' => $schedulesCount,
+                'outstanding_invoice_amount' => $outstandingInvoiceAmount,
+                'pending_letter_requests_count' => $pendingLetterRequestsCount,
                 'study_group_name' => $student->currentStudyGroup?->name,
                 'homeroom_tutor_name' => $student->currentStudyGroup?->homeroomTutor?->displayName(),
                 'academic_year' => $student->enrolledAcademicYear?->name ?? '-',
             ];
         })->all();
+
+        $recentModules = [];
+        if ($allGroupIds !== []) {
+            $recentModules = LearningModule::query()
+                ->where('is_published', true)
+                ->whereHas('teachingAssignment', fn ($q) => $q->whereIn('study_group_id', $allGroupIds)->where('is_active', true))
+                ->with(['teachingAssignment.subject:id,name', 'teachingAssignment.studyGroup:id,name'])
+                ->orderByDesc('published_at')
+                ->orderByDesc('id')
+                ->limit(4)
+                ->get()
+                ->map(static fn (LearningModule $m): array => [
+                    'id' => $m->id,
+                    'title' => $m->title,
+                    'unit_label' => $m->unit_label,
+                    'learning_mode' => $m->learning_mode,
+                    'subject_name' => $m->teachingAssignment?->subject?->name ?? '-',
+                    'study_group_name' => $m->teachingAssignment?->studyGroup?->name ?? '-',
+                    'published_at' => $m->published_at?->toIso8601String(),
+                ])->all();
+        }
 
         $upcomingEvents = CmsEvent::query()
             ->where('status', 'terbit')
@@ -148,6 +198,7 @@ class DashboardController extends Controller
 
         return Inertia::render('belajar/Dashboard', [
             'students' => $studentCards,
+            'recentModules' => $recentModules,
             'upcomingEvents' => $upcomingEvents,
             'guides' => $guides,
             'tbmAvailableCount' => TbmCollection::query()->where('stock_available', '>', 0)->count(),

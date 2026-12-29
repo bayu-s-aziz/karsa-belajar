@@ -225,6 +225,30 @@ class Student extends Model
         return $this->hasMany(StudentPayment::class);
     }
 
+    /**
+     * @return HasMany<OfficialLetter, $this>
+     */
+    public function officialLetters(): HasMany
+    {
+        return $this->hasMany(OfficialLetter::class, 'recipient_student_id');
+    }
+
+    /**
+     * @return HasMany<LetterRequest, $this>
+     */
+    public function letterRequests(): HasMany
+    {
+        return $this->hasMany(LetterRequest::class);
+    }
+
+    /**
+     * @return HasOne<AlumniTracer, $this>
+     */
+    public function alumniTracer(): HasOne
+    {
+        return $this->hasOne(AlumniTracer::class);
+    }
+
     public static function maskIdentifier(?string $value): ?string
     {
         if ($value === null || strlen($value) < 8) {

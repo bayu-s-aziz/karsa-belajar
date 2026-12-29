@@ -1,5 +1,19 @@
 import { Link } from '@inertiajs/react';
-import { Award, BookOpen, Calendar, CalendarClock, ClipboardList, Clock, FolderOpen, Layers, MapPin, Users, Warehouse } from 'lucide-react';
+import {
+    Award,
+    BookOpen,
+    Calendar,
+    CalendarClock,
+    ClipboardList,
+    Clock,
+    FileDown,
+    FolderOpen,
+    Layers,
+    MailCheck,
+    MapPin,
+    Users,
+    Warehouse,
+} from 'lucide-react';
 import { SeoHead } from '@/components/common/SeoAndPagination';
 import { Button } from '@/components/ui/button';
 import { Badge, Card } from '@/components/ui/primitives';
@@ -32,6 +46,23 @@ interface TutorDashboardProps {
         facility_name: string | null;
         study_group_name: string;
         subject_name: string;
+    }>;
+    gradingProgress: Array<{
+        teaching_assignment_id: number;
+        study_group_name: string;
+        subject_name: string;
+        students_count: number;
+        graded_count: number;
+        completion_pct: number;
+        gradebook_url: string;
+    }>;
+    assignmentLetters: Array<{
+        id: number;
+        letter_number: string;
+        subject: string;
+        issued_date: string;
+        verification_code: string | null;
+        pdf_url: string;
     }>;
     homeroomStudyGroups: Array<{
         id: number;
@@ -89,6 +120,8 @@ export default function TutorDashboard({
     journalsRecordedCount,
     pendingSubmissionsCount,
     weeklySchedules,
+    gradingProgress,
+    assignmentLetters,
     homeroomStudyGroups,
     teachingAssignments,
     assignedStudents,
@@ -104,7 +137,7 @@ export default function TutorDashboard({
                         <h1 className="text-2xl font-bold text-slate-900">Workspace Pendidik / Tutor</h1>
                         <p className="mt-1 text-sm text-slate-600">
                             {activeSemesterLabel
-                                ? `Beban mengajar aktif, perwalian rombel, dan daftar Warga Belajar — ${activeSemesterLabel}.`
+                                ? `Beban mengajar aktif, progres penilaian SKK, dan surat tugas — ${activeSemesterLabel}.`
                                 : 'Profil pendidik aktif, jadwal agenda akademik PKBM, serta status pengajuan ruang belajar.'}
                         </p>
                     </div>
@@ -202,6 +235,89 @@ export default function TutorDashboard({
                     </Card>
                 )}
 
+                {/* Progres Penilaian SKK & Surat Tugas Resmi */}
+                <div className="grid gap-6 lg:grid-cols-12">
+                    <Card className="p-6 lg:col-span-7 space-y-4">
+                        <div className="flex items-center justify-between gap-2">
+                            <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
+                                <Award className="h-4 w-4 text-[#14533D]" aria-hidden="true" />
+                                Progres Input Nilai SKK Semester Aktif
+                            </h2>
+                            <Link href="/tutor/penilaian" className="text-xs font-semibold text-[#14533D] hover:underline">
+                                Semua Kelas &rarr;
+                            </Link>
+                        </div>
+                        {gradingProgress.length === 0 ? (
+                            <p className="text-sm text-slate-500">Belum ada kelas penilaian aktif pada semester ini.</p>
+                        ) : (
+                            <div className="space-y-3">
+                                {gradingProgress.map((item) => (
+                                    <div
+                                        key={item.teaching_assignment_id}
+                                        className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 space-y-2"
+                                    >
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <div>
+                                                <p className="text-sm font-semibold text-slate-900">{item.subject_name}</p>
+                                                <p className="text-xs text-slate-500">{item.study_group_name}</p>
+                                            </div>
+                                            <div className="flex items-center gap-3">
+                                                <span className="font-mono text-xs font-bold text-[#14533D] tabular-nums">
+                                                    {item.graded_count}/{item.students_count} WB ({item.completion_pct}%)
+                                                </span>
+                                                <Button asChild variant="outline" size="sm">
+                                                    <Link href={item.gradebook_url}>Input Nilai</Link>
+                                                </Button>
+                                            </div>
+                                        </div>
+                                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+                                            <div
+                                                className="h-full rounded-full bg-[#14533D]"
+                                                style={{ width: `${Math.min(100, item.completion_pct)}%` }}
+                                            />
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </Card>
+
+                    <Card className="p-6 lg:col-span-5 space-y-4">
+                        <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
+                            <MailCheck className="h-4 w-4 text-[#14533D]" aria-hidden="true" />
+                            Surat Tugas Resmi Pendidik
+                        </h2>
+                        {assignmentLetters.length === 0 ? (
+                            <p className="text-sm text-slate-500">
+                                Belum ada Surat Tugas resmi yang diterbitkan untuk akun pendidik ini.
+                            </p>
+                        ) : (
+                            <div className="divide-y divide-slate-100">
+                                {assignmentLetters.map((letter) => (
+                                    <div key={letter.id} className="py-3 flex items-start justify-between gap-3">
+                                        <div className="min-w-0">
+                                            <p className="font-mono text-xs font-bold text-[#14533D]">
+                                                {letter.letter_number}
+                                            </p>
+                                            <p className="text-sm font-semibold text-slate-900">{letter.subject}</p>
+                                            <p className="text-xs text-slate-500">
+                                                Terbit {formatTanggal(letter.issued_date)}
+                                                {letter.verification_code ? ` • QR ${letter.verification_code}` : ''}
+                                            </p>
+                                        </div>
+                                        <Button asChild variant="outline" size="sm" className="shrink-0">
+                                            <a href={letter.pdf_url} target="_blank" rel="noreferrer">
+                                                <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+                                                PDF
+                                            </a>
+                                        </Button>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </Card>
+                </div>
+
                 {/* Weekly Schedule Strip */}
                 {weeklySchedules.length > 0 && (
                     <Card className="p-5 space-y-3">
@@ -265,18 +381,23 @@ export default function TutorDashboard({
 
                     <Card className="p-6 lg:col-span-7">
                         <h2 className="text-base font-bold text-slate-900">Penugasan Mengajar Semester Aktif</h2>
-                        <div className="mt-4 overflow-x-auto">
+                        <div
+                            tabIndex={0}
+                            role="region"
+                            aria-label="Tabel penugasan mengajar semester aktif"
+                            className="mt-4 table-scroll-region"
+                        >
                             {teachingAssignments.length === 0 ? (
                                 <p className="text-sm text-slate-500">Belum ada penugasan mata pelajaran tercatat.</p>
                             ) : (
                                 <table className="w-full text-left text-sm">
                                     <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
                                         <tr>
-                                            <th className="py-2 pr-3">Mata Pelajaran</th>
-                                            <th className="py-2 pr-3">Rombel</th>
-                                            <th className="py-2 pr-3">SKK</th>
-                                            <th className="py-2 pr-3">Jam/Mgg</th>
-                                            <th className="py-2">Modus</th>
+                                            <th scope="col" className="py-2 pr-3">Mata Pelajaran</th>
+                                            <th scope="col" className="py-2 pr-3">Rombel</th>
+                                            <th scope="col" className="py-2 pr-3">SKK</th>
+                                            <th scope="col" className="py-2 pr-3">Jam/Mgg</th>
+                                            <th scope="col" className="py-2">Modus</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-100">
@@ -320,15 +441,20 @@ export default function TutorDashboard({
                                 </p>
                             </div>
                         </div>
-                        <div className="mt-4 overflow-x-auto">
+                        <div
+                            tabIndex={0}
+                            role="region"
+                            aria-label="Tabel daftar Warga Belajar di kelas ampuan"
+                            className="mt-4 table-scroll-region"
+                        >
                             <table className="w-full text-left text-sm">
                                 <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
                                     <tr>
-                                        <th className="py-2 pr-3">NIS Lokal</th>
-                                        <th className="py-2 pr-3">Nama Warga Belajar</th>
-                                        <th className="py-2 pr-3">L/P</th>
-                                        <th className="py-2 pr-3">Rombel</th>
-                                        <th className="py-2">Modus Belajar</th>
+                                        <th scope="col" className="py-2 pr-3">NIS Lokal</th>
+                                        <th scope="col" className="py-2 pr-3">Nama Warga Belajar</th>
+                                        <th scope="col" className="py-2 pr-3">L/P</th>
+                                        <th scope="col" className="py-2 pr-3">Rombel</th>
+                                        <th scope="col" className="py-2">Modus Belajar</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">

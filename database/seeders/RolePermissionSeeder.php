@@ -67,6 +67,13 @@ class RolePermissionSeeder extends Seeder
             'scholarships.approve',
             'bop.view',
             'bop.manage',
+            // Fase 6: Modul H & I (Persuratan, Alumni/Tracer Study & Pusat Ekspor Dapodik/BAN-PDM)
+            'letters.view',
+            'letters.manage',
+            'alumni.view',
+            'alumni.manage',
+            'exports.view',
+            'exports.dapodik',
         ];
 
         foreach ($permissions as $permission) {
@@ -112,6 +119,12 @@ class RolePermissionSeeder extends Seeder
                 'graduation.manage',
                 'scholarships.view',
                 'scholarships.manage',
+                'letters.view',
+                'letters.manage',
+                'alumni.view',
+                'alumni.manage',
+                'exports.view',
+                'exports.dapodik',
             ],
             UserRole::Bendahara->value => [
                 'institution.view',
@@ -131,6 +144,7 @@ class RolePermissionSeeder extends Seeder
                 'scholarships.manage',
                 'bop.view',
                 'bop.manage',
+                'exports.view',
             ],
             UserRole::StafTu->value => [
                 'institution.view',
@@ -151,12 +165,18 @@ class RolePermissionSeeder extends Seeder
                 'attendance.monitor',
                 'assessments.view',
                 'erapor.view',
+                'letters.view',
+                'letters.manage',
+                'alumni.view',
+                'exports.view',
             ],
             UserRole::AdminCms->value => [
                 'institution.view',
                 'programs.manage',
                 'cms.manage',
                 'inquiries.manage',
+                'alumni.view',
+                'alumni.manage',
             ],
             UserRole::Tutor->value => [
                 'facilities.book',
