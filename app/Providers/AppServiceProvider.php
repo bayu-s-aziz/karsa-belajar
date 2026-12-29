@@ -1,0 +1,75 @@
+<?php
+
+namespace App\Providers;
+
+use App\Models\EducationProgram;
+use App\Models\Facility;
+use App\Models\FacilityBooking;
+use App\Models\InstitutionProfile;
+use App\Models\PrivateDocument;
+use App\Models\PublicInquiry;
+use App\Models\TbmCollection;
+use App\Models\User;
+use App\Policies\EducationProgramPolicy;
+use App\Policies\FacilityBookingPolicy;
+use App\Policies\FacilityPolicy;
+use App\Policies\InstitutionProfilePolicy;
+use App\Policies\PrivateDocumentPolicy;
+use App\Policies\PublicInquiryPolicy;
+use App\Policies\TbmCollectionPolicy;
+use App\Policies\UserPolicy;
+use App\Services\PublicSiteCacheService;
+use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\ServiceProvider;
+
+class AppServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        //
+    }
+
+    public function boot(): void
+    {
+        Model::shouldBeStrict(! $this->app->isProduction());
+        Date::use(CarbonImmutable::class);
+        JsonResource::withoutWrapping();
+
+        Gate::policy(PrivateDocument::class, PrivateDocumentPolicy::class);
+        Gate::policy(InstitutionProfile::class, InstitutionProfilePolicy::class);
+        Gate::policy(EducationProgram::class, EducationProgramPolicy::class);
+        Gate::policy(Facility::class, FacilityPolicy::class);
+        Gate::policy(FacilityBooking::class, FacilityBookingPolicy::class);
+        Gate::policy(TbmCollection::class, TbmCollectionPolicy::class);
+        Gate::policy(PublicInquiry::class, PublicInquiryPolicy::class);
+        Gate::policy(User::class, UserPolicy::class);
+
+        Gate::define('manage-cms', static fn (User $user): bool => $user->can('cms.manage'));
+        Gate::define('view-audit-logs', static fn (User $user): bool => $user->can('audit.view'));
+
+        InstitutionProfile::saved(static fn () => app(PublicSiteCacheService::class)->clear());
+        EducationProgram::saved(static fn () => app(PublicSiteCacheService::class)->clear());
+        EducationProgram::deleted(static fn () => app(PublicSiteCacheService::class)->clear());
+
+        RateLimiter::for('login', static function (Request $request): Limit {
+            $identity = strtolower((string) $request->input('identity', ''));
+
+            return Limit::perMinute(5)->by($identity.'|'.$request->ip());
+        });
+
+        RateLimiter::for('public-contact', static function (Request $request): Limit {
+            return Limit::perMinutes(10, 5)->by((string) $request->ip());
+        });
+
+        RateLimiter::for('public-verify', static function (Request $request): Limit {
+            return Limit::perMinute(20)->by((string) $request->ip());
+        });
+    }
+}

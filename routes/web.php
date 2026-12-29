@@ -1,0 +1,205 @@
+<?php
+
+use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\Cms\AlumniTestimonialController;
+use App\Http\Controllers\Admin\Cms\CmsAlbumController;
+use App\Http\Controllers\Admin\Cms\CmsCategoryController;
+use App\Http\Controllers\Admin\Cms\CmsDownloadController;
+use App\Http\Controllers\Admin\Cms\CmsEventController;
+use App\Http\Controllers\Admin\Cms\CmsFaqController;
+use App\Http\Controllers\Admin\Cms\CmsPostController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\EducationProgramController;
+use App\Http\Controllers\Admin\FacilityController;
+use App\Http\Controllers\Admin\InstitutionProfileController;
+use App\Http\Controllers\Admin\PublicInquiryController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Auth\AccountProfileController;
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Belajar\DashboardController as BelajarDashboardController;
+use App\Http\Controllers\Belajar\TbmCatalogController;
+use App\Http\Controllers\PrivateMediaController;
+use App\Http\Controllers\PublicSite\ContactPageController;
+use App\Http\Controllers\PublicSite\DocumentVerificationController;
+use App\Http\Controllers\PublicSite\DownloadPageController;
+use App\Http\Controllers\PublicSite\EventPageController;
+use App\Http\Controllers\PublicSite\FaqPageController;
+use App\Http\Controllers\PublicSite\GalleryPageController;
+use App\Http\Controllers\PublicSite\HomeController;
+use App\Http\Controllers\PublicSite\InstitutionProfilePageController;
+use App\Http\Controllers\PublicSite\PostPageController;
+use App\Http\Controllers\PublicSite\PpdbInfoPageController;
+use App\Http\Controllers\PublicSite\ProgramPageController;
+use App\Http\Controllers\PublicSite\SitemapController;
+use App\Http\Controllers\Tutor\DashboardController as TutorDashboardController;
+use App\Http\Controllers\Tutor\FacilityBookingController as TutorFacilityBookingController;
+use Illuminate\Support\Facades\Route;
+use Spatie\Honeypot\ProtectAgainstSpam;
+
+/*
+|--------------------------------------------------------------------------
+| Website Publik PKBM Karsa Belajar
+|--------------------------------------------------------------------------
+*/
+Route::get('/', HomeController::class)->name('public.home');
+Route::get('/profil', InstitutionProfilePageController::class)->name('public.profile');
+Route::get('/program', [ProgramPageController::class, 'index'])->name('public.programs.index');
+Route::get('/program/{program:slug}', [ProgramPageController::class, 'show'])->name('public.programs.show');
+Route::get('/berita', [PostPageController::class, 'index'])->name('public.posts.index');
+Route::get('/berita/{post:slug}', [PostPageController::class, 'show'])->name('public.posts.show');
+Route::get('/agenda', EventPageController::class)->name('public.events.index');
+Route::get('/galeri', GalleryPageController::class)->name('public.gallery.index');
+Route::get('/unduhan', [DownloadPageController::class, 'index'])->name('public.downloads.index');
+Route::get('/unduhan/{download:slug}/berkas', [DownloadPageController::class, 'download'])->name('public.downloads.file');
+Route::get('/faq', FaqPageController::class)->name('public.faq.index');
+Route::get('/kontak', [ContactPageController::class, 'index'])->name('public.contact.index');
+Route::post('/kontak', [ContactPageController::class, 'store'])
+    ->middleware([ProtectAgainstSpam::class, 'throttle:public-contact'])
+    ->name('public.contact.store');
+Route::get('/ppdb', PpdbInfoPageController::class)->name('public.ppdb.info');
+Route::get('/verifikasi', [DocumentVerificationController::class, 'index'])
+    ->middleware('throttle:public-verify')
+    ->name('public.verification.index');
+Route::get('/verifikasi/{code}', [DocumentVerificationController::class, 'show'])
+    ->middleware('throttle:public-verify')
+    ->name('public.verification.show');
+Route::get('/sitemap.xml', SitemapController::class)->name('public.sitemap');
+
+/*
+|--------------------------------------------------------------------------
+| Autentikasi & Profil Akun
+|--------------------------------------------------------------------------
+*/
+Route::redirect('/masuk', '/login', 301);
+
+Route::middleware('guest')->group(function (): void {
+    Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
+    Route::post('/login', [AuthenticatedSessionController::class, 'store'])
+        ->middleware('throttle:login')
+        ->name('login.store');
+});
+
+Route::middleware('auth')->group(function (): void {
+    Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
+
+    Route::get('/akun/profil', [AccountProfileController::class, 'edit'])->name('account.profile.edit');
+    Route::put('/akun/profil', [AccountProfileController::class, 'update'])->name('account.profile.update');
+    Route::put('/akun/kata-sandi', [AccountProfileController::class, 'updatePassword'])->name('account.password.update');
+
+    /*
+    |--------------------------------------------------------------------------
+    | Penyaluran Dokumen Privat (Temporary Signed URL + Policy)
+    |--------------------------------------------------------------------------
+    */
+    Route::get('/dokumen-privat/{privateDocument:uuid}', [PrivateMediaController::class, 'show'])
+        ->middleware('signed')
+        ->name('private-documents.show');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Workspace Manajemen (/admin)
+|--------------------------------------------------------------------------
+*/
+Route::prefix('admin')
+    ->name('admin.')
+    ->middleware(['auth', 'portal:admin'])
+    ->group(function (): void {
+        Route::get('/', AdminDashboardController::class)->name('dashboard');
+
+        Route::get('/profil-lembaga', [InstitutionProfileController::class, 'edit'])->name('institution.edit');
+        Route::post('/profil-lembaga', [InstitutionProfileController::class, 'update'])->name('institution.update');
+        Route::get('/profil-lembaga/contoh-kop-pdf', [InstitutionProfileController::class, 'specimenPdf'])->name('institution.specimen-pdf');
+
+        Route::get('/program-pendidikan', [EducationProgramController::class, 'index'])->name('programs.index');
+        Route::post('/program-pendidikan', [EducationProgramController::class, 'store'])->name('programs.store');
+        Route::post('/program-pendidikan/{program}', [EducationProgramController::class, 'update'])->name('programs.update');
+        Route::delete('/program-pendidikan/{program}', [EducationProgramController::class, 'destroy'])->name('programs.destroy');
+
+        Route::get('/sarpras', [FacilityController::class, 'index'])->name('facilities.index');
+        Route::post('/sarpras', [FacilityController::class, 'store'])->name('facilities.store');
+        Route::put('/sarpras/{facility}', [FacilityController::class, 'update'])->name('facilities.update');
+        Route::delete('/sarpras/{facility}', [FacilityController::class, 'destroy'])->name('facilities.destroy');
+        Route::post('/sarpras/pemakaian', [FacilityController::class, 'storeBooking'])->name('facilities.bookings.store');
+        Route::patch('/sarpras/pemakaian/{booking}', [FacilityController::class, 'decideBooking'])->name('facilities.bookings.decide');
+        Route::post('/sarpras/tbm', [FacilityController::class, 'storeTbm'])->name('facilities.tbm.store');
+        Route::put('/sarpras/tbm/{tbmCollection}', [FacilityController::class, 'updateTbm'])->name('facilities.tbm.update');
+        Route::delete('/sarpras/tbm/{tbmCollection}', [FacilityController::class, 'destroyTbm'])->name('facilities.tbm.destroy');
+
+        Route::prefix('cms')->name('cms.')->group(function (): void {
+            Route::get('/kategori', [CmsCategoryController::class, 'index'])->name('categories.index');
+            Route::post('/kategori', [CmsCategoryController::class, 'store'])->name('categories.store');
+            Route::put('/kategori/{category}', [CmsCategoryController::class, 'update'])->name('categories.update');
+            Route::delete('/kategori/{category}', [CmsCategoryController::class, 'destroy'])->name('categories.destroy');
+
+            Route::get('/artikel', [CmsPostController::class, 'index'])->name('posts.index');
+            Route::post('/artikel', [CmsPostController::class, 'store'])->name('posts.store');
+            Route::post('/artikel/{post}', [CmsPostController::class, 'update'])->name('posts.update');
+            Route::delete('/artikel/{post}', [CmsPostController::class, 'destroy'])->name('posts.destroy');
+
+            Route::get('/agenda', [CmsEventController::class, 'index'])->name('events.index');
+            Route::post('/agenda', [CmsEventController::class, 'store'])->name('events.store');
+            Route::put('/agenda/{event}', [CmsEventController::class, 'update'])->name('events.update');
+            Route::delete('/agenda/{event}', [CmsEventController::class, 'destroy'])->name('events.destroy');
+
+            Route::get('/galeri', [CmsAlbumController::class, 'index'])->name('albums.index');
+            Route::post('/galeri', [CmsAlbumController::class, 'store'])->name('albums.store');
+            Route::put('/galeri/{album}', [CmsAlbumController::class, 'update'])->name('albums.update');
+            Route::delete('/galeri/{album}', [CmsAlbumController::class, 'destroy'])->name('albums.destroy');
+            Route::post('/galeri/{album}/foto', [CmsAlbumController::class, 'storePhoto'])->name('albums.photos.store');
+            Route::delete('/galeri/foto/{photo}', [CmsAlbumController::class, 'destroyPhoto'])->name('albums.photos.destroy');
+
+            Route::get('/unduhan', [CmsDownloadController::class, 'index'])->name('downloads.index');
+            Route::post('/unduhan', [CmsDownloadController::class, 'store'])->name('downloads.store');
+            Route::post('/unduhan/{download}', [CmsDownloadController::class, 'update'])->name('downloads.update');
+            Route::delete('/unduhan/{download}', [CmsDownloadController::class, 'destroy'])->name('downloads.destroy');
+
+            Route::get('/faq', [CmsFaqController::class, 'index'])->name('faqs.index');
+            Route::post('/faq', [CmsFaqController::class, 'store'])->name('faqs.store');
+            Route::put('/faq/{faq}', [CmsFaqController::class, 'update'])->name('faqs.update');
+            Route::delete('/faq/{faq}', [CmsFaqController::class, 'destroy'])->name('faqs.destroy');
+
+            Route::get('/testimoni', [AlumniTestimonialController::class, 'index'])->name('testimonials.index');
+            Route::post('/testimoni', [AlumniTestimonialController::class, 'store'])->name('testimonials.store');
+            Route::put('/testimoni/{testimonial}', [AlumniTestimonialController::class, 'update'])->name('testimonials.update');
+            Route::delete('/testimoni/{testimonial}', [AlumniTestimonialController::class, 'destroy'])->name('testimonials.destroy');
+        });
+
+        Route::get('/kotak-pesan', [PublicInquiryController::class, 'index'])->name('inquiries.index');
+        Route::patch('/kotak-pesan/{inquiry}', [PublicInquiryController::class, 'update'])->name('inquiries.update');
+
+        Route::get('/pengguna', [UserController::class, 'index'])->name('users.index');
+        Route::post('/pengguna', [UserController::class, 'store'])->name('users.store');
+        Route::put('/pengguna/{user}', [UserController::class, 'update'])->name('users.update');
+        Route::delete('/pengguna/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+
+        Route::get('/audit-log', AuditLogController::class)->name('audit-logs.index');
+    });
+
+/*
+|--------------------------------------------------------------------------
+| Workspace Pendidik / Tutor (/tutor)
+|--------------------------------------------------------------------------
+*/
+Route::prefix('tutor')
+    ->name('tutor.')
+    ->middleware(['auth', 'portal:tutor'])
+    ->group(function (): void {
+        Route::get('/', TutorDashboardController::class)->name('dashboard');
+        Route::get('/peminjaman-ruang', [TutorFacilityBookingController::class, 'index'])->name('bookings.index');
+        Route::post('/peminjaman-ruang', [TutorFacilityBookingController::class, 'store'])->name('bookings.store');
+        Route::patch('/peminjaman-ruang/{booking}/batal', [TutorFacilityBookingController::class, 'cancel'])->name('bookings.cancel');
+    });
+
+/*
+|--------------------------------------------------------------------------
+| Portal Warga Belajar & Orang Tua / Wali (/belajar)
+|--------------------------------------------------------------------------
+*/
+Route::prefix('belajar')
+    ->name('belajar.')
+    ->middleware(['auth', 'portal:belajar'])
+    ->group(function (): void {
+        Route::get('/', BelajarDashboardController::class)->name('dashboard');
+        Route::get('/tbm', TbmCatalogController::class)->name('tbm.index');
+    });

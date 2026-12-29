@@ -1,0 +1,156 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Enums\UserRole;
+use App\Models\User;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
+
+class RolePermissionSeeder extends Seeder
+{
+    public function run(): void
+    {
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        $permissions = [
+            'institution.view',
+            'institution.manage',
+            'programs.manage',
+            'facilities.view',
+            'facilities.manage',
+            'facilities.book',
+            'facilities.approve_booking',
+            'cms.manage',
+            'inquiries.manage',
+            'users.manage',
+            'audit.view',
+            'private_documents.manage_official',
+        ];
+
+        foreach ($permissions as $permission) {
+            Permission::findOrCreate($permission, 'web');
+        }
+
+        $rolePermissions = [
+            UserRole::KetuaPkbm->value => $permissions,
+            UserRole::OperatorDapodik->value => [
+                'institution.view',
+                'institution.manage',
+                'programs.manage',
+                'facilities.view',
+                'facilities.manage',
+                'facilities.book',
+                'facilities.approve_booking',
+            ],
+            UserRole::Bendahara->value => [
+                'institution.view',
+                'facilities.view',
+            ],
+            UserRole::StafTu->value => [
+                'institution.view',
+                'facilities.view',
+                'facilities.manage',
+                'facilities.book',
+                'facilities.approve_booking',
+                'inquiries.manage',
+            ],
+            UserRole::AdminCms->value => [
+                'institution.view',
+                'programs.manage',
+                'cms.manage',
+                'inquiries.manage',
+            ],
+            UserRole::Tutor->value => [
+                'facilities.book',
+            ],
+            UserRole::WargaBelajar->value => [],
+            UserRole::WaliWb->value => [],
+        ];
+
+        foreach ($rolePermissions as $roleName => $perms) {
+            $role = Role::findOrCreate($roleName, 'web');
+            $role->syncPermissions($perms);
+        }
+
+        $demoUsers = [
+            [
+                'name' => 'Drs. Hendra Wijaya, M.Pd.',
+                'username' => 'ketua.pkbm',
+                'email' => 'ketua@karsabelajar.id',
+                'phone' => '081220010001',
+                'role' => UserRole::KetuaPkbm->value,
+            ],
+            [
+                'name' => 'Rina Kartikasari, S.Kom.',
+                'username' => 'operator.dapodik',
+                'email' => 'operator@karsabelajar.id',
+                'phone' => '081220010002',
+                'role' => UserRole::OperatorDapodik->value,
+            ],
+            [
+                'name' => 'Dewi Anggraeni, S.E.',
+                'username' => 'bendahara.pkbm',
+                'email' => 'bendahara@karsabelajar.id',
+                'phone' => '081220010003',
+                'role' => UserRole::Bendahara->value,
+            ],
+            [
+                'name' => 'Agus Setiawan',
+                'username' => 'staf.tu',
+                'email' => 'tu@karsabelajar.id',
+                'phone' => '081220010004',
+                'role' => UserRole::StafTu->value,
+            ],
+            [
+                'name' => 'Nadia Permatasari, S.I.Kom.',
+                'username' => 'admin.cms',
+                'email' => 'cms@karsabelajar.id',
+                'phone' => '081220010005',
+                'role' => UserRole::AdminCms->value,
+            ],
+            [
+                'name' => 'Budi Santoso, S.Pd.',
+                'username' => 'tutor.budi',
+                'email' => 'tutor@karsabelajar.id',
+                'phone' => '081220010006',
+                'role' => UserRole::Tutor->value,
+            ],
+            [
+                'name' => 'Rizky Pratama',
+                'username' => '202603001',
+                'email' => 'wb@karsabelajar.id',
+                'phone' => '081220010007',
+                'role' => UserRole::WargaBelajar->value,
+            ],
+            [
+                'name' => 'Rahmat Hidayat',
+                'username' => 'wali.rahmat',
+                'email' => 'wali@karsabelajar.id',
+                'phone' => '081220010008',
+                'role' => UserRole::WaliWb->value,
+            ],
+        ];
+
+        $defaultPassword = Hash::make('Password123!');
+
+        foreach ($demoUsers as $item) {
+            $user = User::query()->updateOrCreate(
+                ['username' => $item['username']],
+                [
+                    'name' => $item['name'],
+                    'email' => $item['email'],
+                    'phone' => $item['phone'],
+                    'password' => $defaultPassword,
+                    'is_active' => true,
+                    'email_verified_at' => now(),
+                ],
+            );
+
+            $user->syncRoles([$item['role']]);
+        }
+    }
+}

@@ -1,0 +1,157 @@
+import { Link } from '@inertiajs/react';
+import { BookMarked, Calendar, Download, GraduationCap, MapPin } from 'lucide-react';
+import { SeoHead } from '@/components/common/SeoAndPagination';
+import { Button } from '@/components/ui/button';
+import { Badge, Card } from '@/components/ui/primitives';
+import { BelajarLayout } from '@/layouts/WorkspaceLayout';
+import { formatTanggal, labelModusBelajar } from '@/lib/utils';
+
+interface BelajarDashboardProps {
+    students: Array<{
+        id: number;
+        nis_local: string;
+        nisn: string | null;
+        full_name: string;
+        status: string;
+        preferred_learning_mode: string;
+        program_name: string;
+        equivalency_label: string;
+        level_name: string;
+        phase_code: string;
+        min_skk_required: number;
+        academic_year: string;
+    }>;
+    upcomingEvents: Array<{
+        id: number;
+        title: string;
+        location: string;
+        learning_mode: string;
+        starts_at: string;
+        ends_at: string;
+    }>;
+    guides: Array<{
+        id: number;
+        title: string;
+        original_filename: string;
+        download_url: string;
+    }>;
+    tbmAvailableCount: number;
+}
+
+export default function BelajarDashboard({
+    students,
+    upcomingEvents,
+    guides,
+    tbmAvailableCount,
+}: BelajarDashboardProps) {
+    return (
+        <BelajarLayout>
+            <SeoHead title="Portal Warga Belajar" />
+
+            <div className="space-y-6">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <h1 className="text-2xl font-bold text-slate-900">Beranda Portal Belajar</h1>
+                        <p className="mt-1 text-sm text-slate-600">
+                            Informasi status kepesertaan Warga Belajar, panduan belajar, agenda kegiatan, dan akses katalog TBM.
+                        </p>
+                    </div>
+                    <Button asChild size="sm">
+                        <Link href="/belajar/tbm">
+                            <BookMarked className="h-4 w-4" aria-hidden="true" />
+                            Jelajahi Katalog TBM ({tbmAvailableCount} Judul)
+                        </Link>
+                    </Button>
+                </div>
+
+                {/* Linked Student Profile Card(s) */}
+                <div className="grid gap-4 md:grid-cols-2">
+                    {students.map((student) => (
+                        <Card key={student.id} className="p-6">
+                            <div className="flex items-start justify-between gap-3">
+                                <div className="flex items-center gap-2">
+                                    <GraduationCap className="h-5 w-5 text-[#14533D]" aria-hidden="true" />
+                                    <Badge tone="primary">{student.program_name}</Badge>
+                                </div>
+                                <Badge tone={student.status === 'aktif' ? 'success' : 'neutral'}>
+                                    Status: {student.status}
+                                </Badge>
+                            </div>
+                            <h2 className="mt-3 text-xl font-bold text-slate-900">{student.full_name}</h2>
+                            <p className="mt-1 font-mono text-xs text-slate-600 tabular-nums">
+                                NIS {student.nis_local}
+                                {student.nisn ? ` • NISN ${student.nisn}` : ''}
+                            </p>
+                            <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-slate-100 pt-4 text-xs">
+                                <div>
+                                    <dt className="text-slate-500">Tingkatan / Fase</dt>
+                                    <dd className="mt-0.5 font-semibold text-slate-900">{student.level_name}</dd>
+                                </div>
+                                <div>
+                                    <dt className="text-slate-500">Modus Belajar Utama</dt>
+                                    <dd className="mt-0.5 font-semibold text-slate-900">
+                                        {labelModusBelajar(student.preferred_learning_mode)}
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt className="text-slate-500">Target SKK Fase</dt>
+                                    <dd className="mt-0.5 font-mono font-bold text-[#14533D] tabular-nums">
+                                        {student.min_skk_required} SKK
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt className="text-slate-500">Tahun Ajaran</dt>
+                                    <dd className="mt-0.5 font-semibold text-slate-900">{student.academic_year}</dd>
+                                </div>
+                            </dl>
+                        </Card>
+                    ))}
+                </div>
+
+                <div className="grid gap-6 lg:grid-cols-2">
+                    <Card className="p-6">
+                        <h2 className="text-base font-bold text-slate-900">Agenda Kegiatan Terdekat</h2>
+                        <div className="mt-4 space-y-3">
+                            {upcomingEvents.map((ev) => (
+                                <div key={ev.id} className="rounded-lg border border-slate-200 bg-slate-50 p-4">
+                                    <div className="flex items-center justify-between gap-2 text-xs">
+                                        <span className="inline-flex items-center gap-1 font-semibold text-[#14533D]">
+                                            <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                                            {formatTanggal(ev.starts_at, true)} WIB
+                                        </span>
+                                        <Badge tone="accent">{labelModusBelajar(ev.learning_mode)}</Badge>
+                                    </div>
+                                    <p className="mt-1.5 text-sm font-bold text-slate-900">{ev.title}</p>
+                                    <p className="mt-1 inline-flex items-center gap-1 text-xs text-slate-600">
+                                        <MapPin className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                                        {ev.location}
+                                    </p>
+                                </div>
+                            ))}
+                        </div>
+                    </Card>
+
+                    <Card className="p-6">
+                        <h2 className="text-base font-bold text-slate-900">Panduan &amp; Kalender Akademik Resmi</h2>
+                        <div className="mt-4 divide-y divide-slate-100">
+                            {guides.map((guide) => (
+                                <div key={guide.id} className="py-3 flex items-center justify-between gap-3">
+                                    <div className="min-w-0">
+                                        <p className="truncate text-sm font-semibold text-slate-900">{guide.title}</p>
+                                        <p className="truncate font-mono text-xs text-slate-500">{guide.original_filename}</p>
+                                    </div>
+                                    <Button asChild variant="outline" size="sm" className="shrink-0">
+                                        <a href={guide.download_url}>
+                                            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                                            Unduh
+                                        </a>
+                                    </Button>
+                                </div>
+                            ))}
+                        </div>
+                    </Card>
+                </div>
+            </div>
+        </BelajarLayout>
+    );
+}
